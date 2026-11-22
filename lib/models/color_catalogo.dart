@@ -1,4 +1,3 @@
-
 class ColorCatalogo {
   final int idColor;
   final String nombre;
@@ -21,9 +20,6 @@ class ColorCatalogo {
 
   // Preparar los datos para registrar un color.
   Map<String, dynamic> toJson() {
-    return {
-      'nombre': nombre,
-      'codigoHex': codigoHex,
-    };
+    return {'nombre': nombre, 'codigoHex': codigoHex};
   }
 }

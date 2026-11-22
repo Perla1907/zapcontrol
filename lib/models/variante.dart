@@ -1,4 +1,3 @@
-
 class Variante {
   final int idVariante;
   final int idTalla;
@@ -30,14 +29,11 @@ class Variante {
     required this.idTalla,
     required this.talla,
     required this.stock,
-  })  : idVariante = 0,
-        codigoBarras = '';
+  }) : idVariante = 0,
+       codigoBarras = '';
 
   // Datos que necesita Flask para registrar la variante.
   Map<String, dynamic> toJson() {
-    return {
-      'idTalla': idTalla,
-      'stock': stock,
-    };
+    return {'idTalla': idTalla, 'stock': stock};
   }
 }

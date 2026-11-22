@@ -1,4 +1,3 @@
-
 import 'color_producto.dart';
 
 class Producto {
@@ -52,11 +51,11 @@ class Producto {
     required this.precio,
     required this.idCategoria,
     required this.colores,
-  })  : idProducto = 0,
-        sku = '',
-        categoria = '',
-        estado = 'Activo',
-        stockTotal = 0;
+  }) : idProducto = 0,
+       sku = '',
+       categoria = '',
+       estado = 'Activo',
+       stockTotal = 0;
 
   // Preparar los datos que Flutter enviará a Flask.
   Map<String, dynamic> toJson() {
