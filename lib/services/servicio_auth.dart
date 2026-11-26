@@ -1,10 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:zapcontrol/models/usuarios.dart';
 
 class ServicioAuth {
-  static const String _url = 'http://127.0.0.1:5000';
+  static const String _url = 'https://kept-raging-growing.ngrok-free.dev';
 
   static Usuarios? usuarioActual;
   static String? _cookieSesion;
@@ -37,15 +38,32 @@ class ServicioAuth {
   }
 
   Future<void> cerrarSesion() async {
-    if (_cookieSesion != null) {
-      await http.post(
-        Uri.parse('$_url/api/auth/logout'),
-        headers: {'Cookie': _cookieSesion!},
-      );
-    }
+    final cookie = _cookieSesion;
 
-    _cookieSesion = null;
-    usuarioActual = null;
+    try {
+      if (cookie != null) {
+        debugPrint('AUTH: solicitando cierre de sesión a Flask...');
+
+        final respuesta = await http
+            .post(
+              Uri.parse('$_url/api/auth/logout'),
+              headers: {'Cookie': cookie},
+            )
+            .timeout(const Duration(seconds: 8));
+
+        debugPrint(
+          'AUTH: respuesta del cierre de sesión: '
+          '${respuesta.statusCode}',
+        );
+      }
+    } catch (e) {
+      debugPrint('AUTH: no se pudo completar el cierre de sesión en Flask: $e');
+    } finally {
+      _cookieSesion = null;
+      usuarioActual = null;
+
+      debugPrint('AUTH: sesión local eliminada.');
+    }
   }
 
   static Map<String, String> obtenerHeaders() {
@@ -55,7 +73,7 @@ class ServicioAuth {
     };
   }
 
-  // Obtener usuarios
+  // Obtener usuarios.
   Future<List<Usuarios>> obtenerUsuarios() async {
     final respuesta = await http.get(
       Uri.parse('$_url/api/usuarios'),
@@ -75,7 +93,7 @@ class ServicioAuth {
     }).toList();
   }
 
-  // Obtener un usuario por su ID
+  // Obtener un usuario por su ID.
   Future<Usuarios?> obtenerUsuario(int idUsuario) async {
     final respuesta = await http.get(
       Uri.parse('$_url/api/usuarios/$idUsuario'),
@@ -93,7 +111,7 @@ class ServicioAuth {
     return Usuarios.fromJson(datos);
   }
 
-  // Obtener roles
+  // Obtener roles.
   Future<List<Map<String, dynamic>>> obtenerRoles() async {
     final respuesta = await http.get(
       Uri.parse('$_url/api/roles'),
@@ -111,7 +129,7 @@ class ServicioAuth {
     }).toList();
   }
 
-  // Registrar usuario
+  // Registrar usuario.
   Future<Map<String, dynamic>> crearUsuario({
     required String nombreCompleto,
     required String usuario,
@@ -141,7 +159,7 @@ class ServicioAuth {
     return Map<String, dynamic>.from(jsonDecode(respuesta.body));
   }
 
-  // Editar usuario
+  // Editar usuario.
   Future<Map<String, dynamic>> actualizarUsuario({
     required int idUsuario,
     required String nombreCompleto,
@@ -170,7 +188,7 @@ class ServicioAuth {
     return Map<String, dynamic>.from(jsonDecode(respuesta.body));
   }
 
-  // Actualizar estado
+  // Actualizar estado.
   Future<bool> actualizarEstado(int idUsuario, bool activo) async {
     final respuesta = await http.put(
       Uri.parse('$_url/api/usuarios/$idUsuario/estado'),
@@ -183,6 +201,7 @@ class ServicioAuth {
     }
 
     final datos = jsonDecode(respuesta.body);
+
     final mensaje = datos is Map
         ? datos['error'] ?? datos['mensaje'] ?? respuesta.body
         : respuesta.body;
@@ -190,7 +209,7 @@ class ServicioAuth {
     throw Exception(mensaje);
   }
 
-  // Obtener resumen del dashboard
+  // Obtener resumen del dashboard.
   Future<Map<String, dynamic>> obtenerResumenDashboard() async {
     final respuesta = await http.get(
       Uri.parse('$_url/api/dashboard/resumen'),
@@ -204,7 +223,7 @@ class ServicioAuth {
     return Map<String, dynamic>.from(jsonDecode(respuesta.body));
   }
 
-  // Obtener resumen de ventas
+  // Obtener resumen de ventas.
   Future<Map<String, dynamic>> obtenerVentasDashboard({
     String? desde,
     String? hasta,
@@ -226,7 +245,7 @@ class ServicioAuth {
     return Map<String, dynamic>.from(jsonDecode(respuesta.body));
   }
 
-  // Obtener resumen de inventario
+  // Obtener resumen de inventario.
   Future<Map<String, dynamic>> obtenerInventarioDashboard() async {
     final respuesta = await http.get(
       Uri.parse('$_url/api/dashboard/inventario'),
@@ -240,7 +259,7 @@ class ServicioAuth {
     return Map<String, dynamic>.from(jsonDecode(respuesta.body));
   }
 
-  // Obtener actividad reciente
+  // Obtener actividad reciente.
   Future<List<dynamic>> obtenerActividadDashboard({int limite = 10}) async {
     final respuesta = await http.get(
       Uri.parse('$_url/api/dashboard/actividad?limite=$limite'),
@@ -254,7 +273,7 @@ class ServicioAuth {
     return List<dynamic>.from(jsonDecode(respuesta.body));
   }
 
-  // Enviar enlace para establecer contraseña
+  // Enviar enlace para establecer contraseña.
   Future<String> enviarAccesoUsuario(int idUsuario) async {
     final respuesta = await http.post(
       Uri.parse('$_url/api/usuarios/$idUsuario/enviar-acceso'),
