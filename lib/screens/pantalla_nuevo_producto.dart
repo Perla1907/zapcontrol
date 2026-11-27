@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/models/categoria.dart';
 import 'package:zapcontrol/models/color_catalogo.dart';
@@ -13,31 +12,24 @@ class PantallaNuevoProducto extends StatefulWidget {
   const PantallaNuevoProducto({super.key});
 
   @override
-  State<PantallaNuevoProducto> createState() =>
-      _PantallaNuevoProductoState();
+  State<PantallaNuevoProducto> createState() => _PantallaNuevoProductoState();
 }
 
-class _PantallaNuevoProductoState
-    extends State<PantallaNuevoProducto> {
-
-  // Catálogos consultados desde Flask.
+class _PantallaNuevoProductoState extends State<PantallaNuevoProducto> {
   List<Categoria> _categoriasDisponibles = [];
   List<ColorCatalogo> _coloresDisponibles = [];
   List<Talla> _tallasDisponibles = [];
 
-  // Control de carga.
   bool _cargandoCatalogos = true;
+  bool _guardando = false;
   String? _errorCatalogos;
 
-  // Controladores de los campos de texto.
   final _marca = TextEditingController();
   final _modelo = TextEditingController();
   final _precio = TextEditingController();
 
-  // Categoría seleccionada.
   String? _categoriaSeleccionada;
 
-  // Presentaciones del producto.
   final _variantesKey = GlobalKey<SeccionVariantesState>();
 
   @override
@@ -46,7 +38,6 @@ class _PantallaNuevoProductoState
     _cargarCatalogos();
   }
 
-  // Consultar los catálogos desde la API.
   Future<void> _cargarCatalogos() async {
     try {
       final categorias = await Api.obtenerCategorias();
@@ -62,7 +53,6 @@ class _PantallaNuevoProductoState
 
         _coloresDisponibles = colores;
         _tallasDisponibles = tallas;
-
         _cargandoCatalogos = false;
       });
     } catch (e) {
@@ -83,24 +73,18 @@ class _PantallaNuevoProductoState
     super.dispose();
   }
 
-  // Mostrar mensajes al usuario.
   void _aviso(String texto) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(texto)),
-      );
+      ..showSnackBar(SnackBar(content: Text(texto)));
   }
 
-  // Validar los datos capturados.
   Future<void> _guardar() async {
-    final presentaciones = _variantesKey.currentState!.presentaciones;
+    if (_guardando) return;
 
-    // 1. Validar el precio.
-    final precioTexto = _precio.text.replaceAll(
-      RegExp(r'[\$,\s]'),
-      '',
-    );
+    final presentaciones = _variantesKey.currentState?.presentaciones ?? [];
+
+    final precioTexto = _precio.text.replaceAll(RegExp(r'[\$,\s]'), '');
 
     final precioDecimal = double.tryParse(precioTexto);
 
@@ -109,10 +93,8 @@ class _PantallaNuevoProductoState
       return;
     }
 
-    // Convertir pesos a centavos.
     final precio = (precioDecimal * 100).round();
 
-    // 2. Validar la categoría.
     final categoria = _categoriasDisponibles.where(
       (c) => c.categoria == _categoriaSeleccionada,
     );
@@ -126,7 +108,6 @@ class _PantallaNuevoProductoState
       return;
     }
 
-    // 3. Validar las presentaciones.
     if (presentaciones.isEmpty) {
       _aviso('Agrega al menos una presentación.');
       return;
@@ -134,8 +115,11 @@ class _PantallaNuevoProductoState
 
     final idCategoria = categoria.first.idCategoria;
 
+    setState(() {
+      _guardando = true;
+    });
+
     try {
-      // 4. Crear el objeto Producto.
       final producto = Producto.nuevo(
         marca: _marca.text.trim(),
         modelo: _modelo.text.trim(),
@@ -144,10 +128,8 @@ class _PantallaNuevoProductoState
         colores: presentaciones,
       );
 
-      // 5. Registrar el producto.
       final idProducto = await Api.registrarProducto(producto);
 
-      // 6. Registrar presentaciones y variantes.
       for (final presentacion in presentaciones) {
         final idColorProducto = await Api.agregarColorProducto(
           idProducto: idProducto,
@@ -162,28 +144,27 @@ class _PantallaNuevoProductoState
         }
       }
 
-      // 7. Consultar nuevamente los productos completos.
       final productos = await Api.obtenerProductosCompletos();
 
-      // Buscar el producto recién registrado.
       final productoGuardado = productos.firstWhere(
         (p) => p.idProducto == idProducto,
       );
 
       if (!mounted) return;
 
-      // 8. Abrir la pantalla de producto guardado.
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => PantallaProductoGuardado(
-            producto: productoGuardado,
-          ),
+          builder: (context) =>
+              PantallaProductoGuardado(producto: productoGuardado),
         ),
       );
-
     } catch (e) {
       if (!mounted) return;
+
+      setState(() {
+        _guardando = false;
+      });
 
       _aviso('Error al guardar el producto: $e');
     }
@@ -191,20 +172,13 @@ class _PantallaNuevoProductoState
 
   @override
   Widget build(BuildContext context) {
-
     if (_cargandoCatalogos) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_errorCatalogos != null) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Nuevo producto'),
-        ),
+        appBar: AppBar(title: const Text('Nuevo producto')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -248,48 +222,36 @@ class _PantallaNuevoProductoState
                 borderRadius: BorderRadius.circular(12),
               ),
               child: InkWell(
-                onTap: () => Navigator.maybePop(context),
-                child: const Icon(
-                  Icons.arrow_back_ios_new,
-                  size: 18,
-                ),
+                onTap: _guardando ? null : () => Navigator.maybePop(context),
+                child: const Icon(Icons.arrow_back_ios_new, size: 18),
               ),
             ),
           ),
         ),
         title: const Text(
           'Nuevo producto',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-
-          // Marca: texto libre.
           CampoTexto(
             etiqueta: 'Marca',
             textoGuia: 'Escribe la marca',
             controlador: _marca,
           ),
 
-          // Modelo: texto libre.
           CampoTexto(
             etiqueta: 'Modelo',
             textoGuia: 'Escribe el modelo',
             controlador: _modelo,
           ),
 
-          // Categorías obtenidas desde SQL Server.
           CampoDesplegable(
             etiqueta: 'Categoría',
             textoGuia: 'Selecciona una categoría',
-            opciones: _categoriasDisponibles
-                .map((c) => c.categoria)
-                .toList(),
+            opciones: _categoriasDisponibles.map((c) => c.categoria).toList(),
             alCambiar: (valor) {
               setState(() {
                 _categoriaSeleccionada = valor;
@@ -301,9 +263,7 @@ class _PantallaNuevoProductoState
             etiqueta: 'Precio',
             textoGuia: '\$0.00',
             controlador: _precio,
-            teclado: const TextInputType.numberWithOptions(
-              decimal: true,
-            ),
+            teclado: const TextInputType.numberWithOptions(decimal: true),
           ),
 
           SeccionVariantes(
@@ -318,22 +278,33 @@ class _PantallaNuevoProductoState
             width: double.infinity,
             height: 56,
             child: OutlinedButton(
-              onPressed: _guardar,
+              onPressed: _guardando ? null : _guardar,
               style: OutlinedButton.styleFrom(
                 backgroundColor: const Color(0xFF2F5FE3),
                 foregroundColor: Colors.white,
+                disabledBackgroundColor: const Color(0xFF2F5FE3),
+                disabledForegroundColor: Colors.white,
                 side: BorderSide.none,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              child: const Text(
-                'Guardar producto',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: _guardando
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'Guardar producto',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
             ),
           ),
         ],

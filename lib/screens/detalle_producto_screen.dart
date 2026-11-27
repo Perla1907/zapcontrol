@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/core/style_colors.dart';
 import 'package:zapcontrol/data/carrito_data.dart';
@@ -20,8 +19,7 @@ class DetalleProductoScreen extends StatefulWidget {
   });
 
   @override
-  State<DetalleProductoScreen> createState() =>
-      _DetalleProductoScreenState();
+  State<DetalleProductoScreen> createState() => _DetalleProductoScreenState();
 }
 
 class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
@@ -68,10 +66,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
 
   // Convierte un hexadecimal en un color de Flutter.
   Color _colorDesdeHex(String hex) {
-    final valor = int.tryParse(
-      hex.replaceFirst('#', ''),
-      radix: 16,
-    );
+    final valor = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
 
     if (valor == null) {
       return Colors.grey;
@@ -88,7 +83,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
     });
   }
 
-  // Agrega el producto al carrito.
+  // Agrega el producto al carrito y notifica el cambio.
   void _agregarAlCarrito() {
     if (tallaActual.stock <= 0) {
       return;
@@ -96,28 +91,23 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
 
     if (cantidad > tallaActual.stock) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No hay suficientes existencias.'),
-        ),
+        const SnackBar(content: Text('No hay suficientes existencias.')),
       );
       return;
     }
 
-    setState(() {
-      CarritoData.carrito.add(
-        Venta(
-          producto: widget.producto,
-          cantidad: cantidad,
-          color: colorSeleccionado,
-          talla: tallaActual.talla,
-        ),
-      );
-    });
+    CarritoData.agregar(
+      Venta(
+        producto: widget.producto,
+        cantidad: cantidad,
+        color: colorSeleccionado,
+        talla: tallaActual.talla,
+        idVariante: tallaActual.idVariante,
+      ),
+    );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Producto agregado a la venta'),
-      ),
+      const SnackBar(content: Text('Producto agregado a la venta')),
     );
   }
 
@@ -125,16 +115,14 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
   Widget build(BuildContext context) {
     final bgColor =
         StyleColors.categoriaFondo[widget.producto.categoria] ??
-            Colors.grey.shade100;
+        Colors.grey.shade100;
 
     final txtColor =
         StyleColors.categoriaTexto[widget.producto.categoria] ??
-            Colors.grey.shade700;
+        Colors.grey.shade700;
 
-    // Cada presentación tiene un solo color.
     final nombreColor = colorSeleccionado.color.nombre;
 
-    // Verificar si la presentación tiene existencias.
     final tieneStock = colorSeleccionado.variantes.any(
       (variante) => variante.stock > 0,
     );
@@ -170,35 +158,40 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => VentaScreen(),
-                    ),
+                    MaterialPageRoute(builder: (context) => VentaScreen()),
                   );
                 },
                 icon: const Icon(Icons.shopping_cart_outlined),
                 iconSize: 35,
               ),
+
+              // El contador se reconstruye automáticamente.
               Positioned(
                 bottom: 30,
                 left: 23,
-                child: Container(
-                  width: 15,
-                  height: 15,
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade400,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${CarritoData.carrito.length}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: CarritoData.cantidadProductos,
+                  builder: (context, cantidadProductos, child) {
+                    return Container(
+                      width: 15,
+                      height: 15,
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade400,
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                      child: Center(
+                        child: Text(
+                          '$cantidadProductos',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -294,7 +287,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
             ),
 
             const SizedBox(height: 20),
-            
+
             // Selector de colores.
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -302,11 +295,9 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                 children: widget.producto.colores.map((colorObj) {
                   final isColorSelected =
                       colorObj.idColorProducto ==
-                          colorSeleccionado.idColorProducto;
+                      colorSeleccionado.idColorProducto;
 
-                  final colorFondo = _colorDesdeHex(
-                    colorObj.color.codigoHex,
-                  );
+                  final colorFondo = _colorDesdeHex(colorObj.color.codigoHex);
 
                   return GestureDetector(
                     onTap: () => _seleccionarColor(colorObj),
@@ -363,46 +354,46 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                   children: colorSeleccionado.variantes
                       .where((variante) => variante.stock > 0)
                       .map((variante) {
-                    final isSelected =
-                        variante.talla == tallaSeleccionada;
+                        final isSelected = variante.talla == tallaSeleccionada;
 
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          tallaSeleccionada = variante.talla;
-                          cantidad = 1;
-                        });
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? Colors.blue.shade50
-                              : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: isSelected
-                                ? Colors.blue.shade300
-                                : Colors.transparent,
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              tallaSeleccionada = variante.talla;
+                              cantidad = 1;
+                            });
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? Colors.blue.shade50
+                                  : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isSelected
+                                    ? Colors.blue.shade300
+                                    : Colors.transparent,
+                              ),
+                            ),
+                            child: Text(
+                              variante.talla,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? Colors.blue.shade700
+                                    : Colors.black87,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          variante.talla,
-                          style: TextStyle(
-                            color: isSelected
-                                ? Colors.blue.shade700
-                                : Colors.black87,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                        );
+                      })
+                      .toList(),
                 ),
               )
             else
@@ -434,10 +425,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
               children: [
                 const Text(
                   'Cantidad:',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                 ),
 
                 ElevatedButton(
@@ -468,8 +456,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                 ),
 
                 ElevatedButton(
-                  onPressed: tieneStock &&
-                          tallaActual.stock > cantidad
+                  onPressed: tieneStock && tallaActual.stock > cantidad
                       ? () {
                           setState(() {
                             cantidad++;
@@ -528,10 +515,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                     children: [
                       const Text(
                         'Categoría',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 14,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 14),
                       ),
 
                       Container(
@@ -578,10 +562,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                 ),
                 child: const Text(
                   'Agregar a una venta',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -598,13 +579,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.grey,
-            fontSize: 14,
-          ),
-        ),
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 14)),
         Flexible(
           child: Text(
             value,
