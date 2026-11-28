@@ -1,399 +1,405 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:zapcontrol/core/style_colors.dart';
 import 'package:zapcontrol/services/api_service.dart';
 
 class TicketVenta extends StatefulWidget {
-  final Map<String, dynamic>? datosVenta;
+  final int idVenta;
 
-  const TicketVenta({super.key, this.datosVenta});
+  const TicketVenta({super.key, required this.idVenta});
 
   @override
   State<TicketVenta> createState() => _TicketVentaState();
 }
 
 class _TicketVentaState extends State<TicketVenta> {
-  late Map<String, dynamic> _datosVenta;
-
-  List<Map<String, dynamic>> _productos = [];
-
-  bool _cargando = false;
-  String? _error;
+  late Future<Map<String, dynamic>> _ventaFuture;
 
   @override
   void initState() {
     super.initState();
-
-    _datosVenta = Map<String, dynamic>.from(widget.datosVenta ?? {});
-
-    _cargarDetalleVenta();
+    _cargarTicket();
   }
 
-  Future<void> _cargarDetalleVenta() async {
-    final dynamic idRaw = _datosVenta['idVenta'];
-    final int idVenta = int.tryParse(idRaw?.toString() ?? '') ?? 0;
-
-    if (idVenta <= 0) {
-      _prepararProductos();
-      return;
-    }
-
-    setState(() {
-      _cargando = true;
-      _error = null;
-    });
-
-    try {
-      final respuesta = await ApiService.obtenerDetalleVenta(idVenta);
-
-      Map<String, dynamic> detalle = Map<String, dynamic>.from(respuesta);
-
-      if (detalle['venta'] is Map) {
-        detalle = Map<String, dynamic>.from(detalle['venta']);
-      }
-
-      if (!mounted) return;
-
-      setState(() {
-        _datosVenta = {..._datosVenta, ...detalle};
-
-        _prepararProductos();
-        _cargando = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = 'No se pudo cargar el detalle de la venta.';
-        _prepararProductos();
-        _cargando = false;
-      });
-    }
+  void _cargarTicket() {
+    _ventaFuture = ApiService.obtenerDetalleVenta(widget.idVenta);
   }
 
-  void _prepararProductos() {
-    final dynamic lista =
-        _datosVenta['productos'] ??
-        _datosVenta['detalles'] ??
-        _datosVenta['detalle'];
-
-    if (lista is List) {
-      _productos = lista.map((producto) {
-        return Map<String, dynamic>.from(producto);
-      }).toList();
-    }
+  double _dinero(dynamic valor) {
+    return num.tryParse(valor?.toString() ?? '')?.toDouble() ?? 0.0;
   }
 
-  double _numero(dynamic valor) {
-    if (valor == null) return 0;
-
-    if (valor is num) {
-      return valor.toDouble();
-    }
-
-    return double.tryParse(valor.toString().replaceAll(',', '')) ?? 0;
+  String _formatoDinero(dynamic valor) {
+    return NumberFormat.currency(
+      locale: 'es_MX',
+      symbol: '\$',
+      decimalDigits: 2,
+    ).format(_dinero(valor));
   }
 
-  String _texto(dynamic valor, [String predeterminado = 'No disponible']) {
+  String _texto(dynamic valor) {
     if (valor == null || valor.toString().trim().isEmpty) {
-      return predeterminado;
+      return '-';
     }
 
     return valor.toString();
   }
 
-  String _nombreProducto(Map<String, dynamic> producto) {
-    final dynamic productoAnidado = producto['producto'];
+  String _formatoFecha(dynamic valor) {
+    if (valor == null) return '-';
 
-    final Map<String, dynamic> datosProducto = productoAnidado is Map
-        ? Map<String, dynamic>.from(productoAnidado)
-        : producto;
+    try {
+      final fecha = DateTime.parse(valor.toString()).toLocal();
 
-    final partes =
-        [
-              datosProducto['marca'],
-              datosProducto['modelo'],
-              producto['color'] ?? datosProducto['color'],
-              producto['talla'] ?? datosProducto['talla'],
-            ]
-            .where(
-              (valor) => valor != null && valor.toString().trim().isNotEmpty,
-            )
-            .map((valor) => valor.toString())
-            .toList();
-
-    return partes.isEmpty ? 'Producto' : partes.join(' ');
-  }
-
-  double _importeProducto(Map<String, dynamic> producto) {
-    final double importe = _numero(
-      producto['importe'] ?? producto['subtotal'] ?? producto['total'],
-    );
-
-    if (importe > 0) return importe;
-
-    final double precio = _numero(
-      producto['precioUnitario'] ??
-          producto['precio'] ??
-          producto['precioVenta'],
-    );
-
-    final double cantidad = _numero(producto['cantidad']);
-
-    return precio * cantidad;
-  }
-
-  double get _totalCalculado {
-    return _productos.fold<double>(
-      0,
-      (suma, producto) => suma + _importeProducto(producto),
-    );
-  }
-
-  double get _total {
-    final double total = _numero(_datosVenta['total']);
-    return total > 0 ? total : _totalCalculado;
-  }
-
-  double get _subtotal {
-    final double subtotal = _numero(_datosVenta['subtotal']);
-    return subtotal > 0 ? subtotal : _total / 1.16;
-  }
-
-  double get _iva {
-    final dynamic iva = _datosVenta['iva'];
-
-    if (iva != null) {
-      return _numero(iva);
+      return DateFormat('dd/MM/yyyy HH:mm', 'es_MX').format(fecha);
+    } catch (_) {
+      return valor.toString();
     }
+  }
 
-    return _total - _subtotal;
+  Future<void> _reintentar() async {
+    setState(() {
+      _cargarTicket();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final String folio = _texto(_datosVenta['folio']);
-    final String fecha = _texto(
-      _datosVenta['fecha'] ?? _datosVenta['fechaVenta'],
-    );
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
+          onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_ios_outlined),
         ),
         title: const Text(
-          "Ticket de venta",
+          'Ticket de venta',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Actualizar ticket',
+            onPressed: _reintentar,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
       ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: _ventaFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.all(20),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                border: Border.all(color: StyleColors.fondo, width: 3),
-                borderRadius: BorderRadius.circular(30),
-              ),
-
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    "ZapControl",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-                  ),
-
-                  const Text(
-                    "Calzado que te lleva más lejos",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-
-                  const SizedBox(height: 15),
-                  Divider(color: StyleColors.fondo),
-
-                  datoTicket("Folio:", folio),
-                  datoTicket("Fecha:", fecha),
-
-                  const SizedBox(height: 10),
-                  Divider(color: StyleColors.fondo),
-                  const SizedBox(height: 10),
-
-                  const Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          "Producto",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          "Importe",
-                          textAlign: TextAlign.right,
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  if (_cargando)
-                    const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (_productos.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 15),
-                      child: Text(
-                        'No hay productos disponibles para mostrar.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey),
-                      ),
-                    )
-                  else
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _productos.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final producto = _productos[index];
-
-                        final double cantidad = _numero(producto['cantidad']);
-
-                        final double importe = _importeProducto(producto);
-
-                        return Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    flex: 3,
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          _nombreProducto(producto),
-                                          style: const TextStyle(fontSize: 14),
-                                        ),
-                                        Text(
-                                          'Cantidad: ${cantidad.toStringAsFixed(0)}',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  Expanded(
-                                    flex: 2,
-                                    child: Text(
-                                      '\$${importe.toStringAsFixed(2)}',
-                                      textAlign: TextAlign.right,
-                                      style: const TextStyle(fontSize: 14),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            Divider(color: Colors.grey.shade300),
-                          ],
-                        );
-                      },
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      color: Colors.red,
+                      size: 45,
                     ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'No se pudo cargar el ticket.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      snapshot.error.toString(),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      onPressed: _reintentar,
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
 
-                  const SizedBox(height: 15),
-                  Divider(color: StyleColors.fondo),
+          if (!snapshot.hasData) {
+            return const Center(
+              child: Text('No se encontró la información de la venta.'),
+            );
+          }
 
-                  datoTicket("Subtotal:", "\$${_subtotal.toStringAsFixed(2)}"),
+          final venta = snapshot.data!;
 
-                  datoTicket("IVA (16%):", "\$${_iva.toStringAsFixed(2)}"),
+          final productos = (venta['productos'] as List? ?? [])
+              .map((producto) => Map<String, dynamic>.from(producto as Map))
+              .toList();
 
-                  const SizedBox(height: 10),
+          final subtotal = _dinero(venta['subtotal']);
+          final iva = _dinero(venta['iva']);
+          final total = _dinero(venta['total']);
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: StyleColors.fondo, width: 3),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text(
-                        "Total:",
+                        'ZapControl',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 23,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
 
-                      Text(
-                        "\$${_total.toStringAsFixed(2)}",
-                        style: const TextStyle(
-                          fontSize: 20,
+                      const Text(
+                        'Calzado que te lleva más lejos',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                      ),
+
+                      const SizedBox(height: 15),
+                      Divider(color: StyleColors.fondo),
+
+                      datoTicket('Folio:', _texto(venta['folio'])),
+
+                      datoTicket('Fecha:', _formatoFecha(venta['fecha'])),
+
+                      datoTicket('Vendedor:', _texto(venta['vendedor'])),
+
+                      datoTicket('Origen:', _texto(venta['origen'])),
+
+                      datoTicket('Estado:', _texto(venta['estado'])),
+
+                      const SizedBox(height: 10),
+                      Divider(color: StyleColors.fondo),
+                      const SizedBox(height: 10),
+
+                      const Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              'Producto',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              'Importe',
+                              textAlign: TextAlign.right,
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      if (productos.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Text(
+                            'Esta venta no tiene productos registrados.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        ),
+
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: productos.length,
+                        itemBuilder: (context, index) {
+                          final producto = productos[index];
+
+                          final marca = _texto(producto['marca']);
+                          final modelo = _texto(producto['modelo']);
+                          final color = _texto(producto['color']);
+                          final talla = _texto(producto['talla']);
+
+                          final cantidad =
+                              int.tryParse(
+                                producto['cantidad']?.toString() ?? '',
+                              ) ??
+                              0;
+
+                          final precioUnitario = _dinero(
+                            producto['precioUnitario'],
+                          );
+
+                          final descuento = _dinero(producto['descuento']);
+
+                          final importe = producto['importe'] != null
+                              ? _dinero(producto['importe'])
+                              : (precioUnitario * cantidad) - descuento;
+
+                          return Column(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      flex: 3,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '$cantidad x $marca $modelo',
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '$color · T$talla',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '${_formatoDinero(precioUnitario)} c/u',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                          if (descuento > 0)
+                                            Text(
+                                              'Descuento: ${_formatoDinero(descuento)}',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Text(
+                                        _formatoDinero(importe),
+                                        textAlign: TextAlign.right,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Divider(color: Colors.grey.shade300),
+                            ],
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 15),
+                      Divider(color: StyleColors.fondo),
+
+                      datoTicket('Subtotal:', _formatoDinero(subtotal)),
+
+                      datoTicket('IVA (16%):', _formatoDinero(iva)),
+
+                      const SizedBox(height: 10),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total:',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            _formatoDinero(total),
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 20),
+                      Divider(color: StyleColors.fondo),
+                      const SizedBox(height: 20),
+
+                      const Text(
+                        '¡Gracias por tu compra!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 17,
                           fontWeight: FontWeight.bold,
                         ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      const Text(
+                        'Calidad y estilo en cada paso',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: Colors.grey),
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 20),
-                  Divider(color: StyleColors.fondo),
-                  const SizedBox(height: 20),
-
-                  const Text(
-                    "¡Gracias por tu compra!",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-
-                  const SizedBox(height: 5),
-
-                  const Text(
-                    "Calidad y estilo en cada paso",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  _error!,
-                  style: const TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
                 ),
-              ),
 
-            ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-              child: const Text(
-                "Compartir como PDF",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                const SizedBox(height: 10),
+
+                ElevatedButton.icon(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'La opción de compartir PDF todavía está pendiente.',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+                  label: const Text(
+                    'Compartir como PDF',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
+
+                const SizedBox(height: 25),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -405,7 +411,6 @@ class _TicketVentaState extends State<TicketVenta> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(etiqueta, style: const TextStyle(color: Colors.grey)),
-
           Flexible(
             child: Text(
               valor,
