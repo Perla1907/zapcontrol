@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/core/style_colors.dart';
 import 'package:zapcontrol/data/carrito_data.dart';
+import 'package:zapcontrol/models/color_producto.dart';
 import 'package:zapcontrol/models/producto.dart';
-import 'package:zapcontrol/models/producto_color.dart';
-import 'package:zapcontrol/models/producto_talla.dart';
+import 'package:zapcontrol/models/variante.dart';
 import 'package:zapcontrol/models/venta.dart';
-import 'package:zapcontrol/screens/productos_screen.dart';
 import 'package:zapcontrol/screens/venta_screen.dart';
+import 'package:zapcontrol/utils/formato_precio.dart';
 
 class DetalleProductoScreen extends StatefulWidget {
   final Producto producto;
-  final ProductoColor productoColor;
+  final ColorProducto productoColor;
   
   const DetalleProductoScreen({
     super.key, 
@@ -24,7 +24,7 @@ class DetalleProductoScreen extends StatefulWidget {
 
 class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
   // Variable para almacenar el color seleccionado actualmente (inicia con el de la tarjeta)
-  late ProductoColor colorSeleccionado;
+  late ColorProducto colorSeleccionado;
   // Variable para almacenar la talla seleccionada actualmente
   late String tallaSeleccionada;
 
@@ -35,11 +35,27 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
     super.initState();
     // Inicializamos con el color que vino desde la tarjeta
     colorSeleccionado = widget.productoColor;
+
+    final variantesDisponibles = colorSeleccionado.variantes
+    .where((variante) => variante.stock > 0)
+    .toList();
     
-    // Seleccionamos por defecto la primera talla de este color
-    tallaSeleccionada = colorSeleccionado.tallas.isNotEmpty 
-        ? colorSeleccionado.tallas.first.talla 
+    tallaSeleccionada = variantesDisponibles.isNotEmpty 
+        ? variantesDisponibles.first.talla 
         : '';
+  }
+
+  Color _colorDesdeHex(String hex) {
+    final valor = int.tryParse(
+      hex.replaceFirst('#', ''),
+      radix: 16,
+    );
+
+    if (valor == null) {
+      return Colors.grey;
+    }
+
+    return Color(0xFF000000 | valor);
   }
 
   @override
@@ -49,10 +65,16 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
     final Color txtColor = StyleColors.categoriaTexto[widget.producto.categoria] ?? Colors.grey.shade700;
 
     // Buscamos el stock específico de la talla seleccionada dentro de las tallas de ESTE color
-    final tallaActual = colorSeleccionado.tallas.firstWhere(
-      (t) => t.talla == tallaSeleccionada,
-      orElse: () => ProductoTalla(talla: '', stock: 0, codigoBarras: ''),
+    final tallaActual = colorSeleccionado.variantes.firstWhere(
+      (variante) => variante.talla == tallaSeleccionada,
+      orElse: () => Variante(idVariante: 0, idTalla: 0, talla: '', stock: 0, codigoBarras: ''),
     );
+
+    final nombresColores = colorSeleccionado.colores
+    .map((color) => color.nombre)
+    .join(' / ');
+
+    final tieneStock = colorSeleccionado.variantes.any((variante) => variante.stock > 0);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -129,7 +151,13 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
                 border: Border.all(color: Colors.grey.shade200),
               ),
               child: Center(
-                child: Image.asset("assets/images/${colorSeleccionado.imagen}"),
+                child: Image.network(
+                  colorSeleccionado.imagen,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, StackTrace) {
+                    return const Icon(Icons.image_not_supported);
+                  },
+                )
               ),
             ),
 
@@ -152,19 +180,19 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
             Row(
               children: [
                 Text(
-                  '\$${widget.producto.precio.toStringAsFixed(2)}',
+                  formatearPrecio(widget.producto.precio),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22, color: Colors.black87),
                 ),
                 const SizedBox(width: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: tallaActual.stock > 0 ? Colors.green.shade50 : Colors.red.shade50,
+                    color: tieneStock ? Colors.green.shade50 : Colors.red.shade50,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    tallaActual.stock > 0 ? "En existencia" : "Agotado",
-                    style: TextStyle(color: tallaActual.stock > 0 ? Colors.green : Colors.red, fontSize: 12, fontWeight: FontWeight.bold),
+                    tieneStock ? "En existencia" : "Agotado",
+                    style: TextStyle(color: tieneStock ? Colors.green : Colors.red, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -182,35 +210,80 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: widget.producto.colores.map((colorObj) {
-                  final bool isColorSelected = colorObj == colorSeleccionado;
+                  final bool isColorSelected = colorObj.idColorProducto == colorSeleccionado.idColorProducto;
+
+                  final nombres = colorObj.colores
+                    .map((color) => color.nombre)
+                    .join(' / ');
 
                   return GestureDetector(
                     onTap: () {
                       setState(() {
                         colorSeleccionado = colorObj;
-                        // Al cambiar de color, seleccionamos por defecto la primera talla de este nuevo color
-                        tallaSeleccionada = colorObj.tallas.isNotEmpty 
-                            ? colorObj.tallas.first.talla 
+                        
+                        // Buscamos las tallas que tienen existencias.
+                        final variantesDisponibles = colorObj.variantes
+                            .where((variante) => variante.stock > 0)
+                            .toList();
+
+                        // Seleccionamos la primera talla disponible.
+                        tallaSeleccionada = variantesDisponibles.isNotEmpty
+                            ? variantesDisponibles.first.talla
                             : '';
+
+                            // Reiniciamos la cantidad al cambiar de presentación.
+                            cantidad = 1;
                       });
                     },
                     child: Container(
+                      width: 220,
                       margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: isColorSelected ? Colors.blue.shade50 : Colors.grey.shade100,
+                        color: isColorSelected
+                            ? Colors.blue.shade50
+                            : Colors.grey.shade100,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isColorSelected ? Colors.blue.shade300 : Colors.transparent,
+                          color: isColorSelected
+                              ? Colors.blue.shade300
+                              : Colors.transparent,
                         ),
                       ),
-                      child: Text(
-                        colorObj.color,
-                        style: TextStyle(
-                          color: isColorSelected ? Colors.blue.shade700 : Colors.black87,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: colorObj.colores.map((color) {
+                              return Container(
+                                width: 22,
+                                height: 22,
+                                margin: const EdgeInsets.only(right: 5),
+                                decoration: BoxDecoration(
+                                  color: _colorDesdeHex(color.codigoHex),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.grey.shade400,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+
+                          const SizedBox(height: 8),
+                          Text(
+                            nombres,
+                            style: TextStyle(
+                              color: isColorSelected
+                                  ? Colors.blue.shade700
+                                  : Colors.black87,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   );
@@ -226,42 +299,53 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
               style: TextStyle(color: Colors.grey, fontSize: 13, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: colorSeleccionado.tallas.map((tallaObj) {
-                  final bool isSelected = tallaObj.talla == tallaSeleccionada;
+            if (tieneStock) 
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: colorSeleccionado.variantes.where((tallaObj) => tallaObj.stock > 0).map((tallaObj){
+                    final bool isSelected = tallaObj.talla == tallaSeleccionada;
 
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        tallaSeleccionada = tallaObj.talla;
-                      });
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isSelected ? Colors.blue.shade50 : Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSelected ? Colors.blue.shade300 : Colors.transparent,
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          tallaSeleccionada = tallaObj.talla;
+                          cantidad = 1;
+                        });
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: isSelected ? Colors.blue.shade50 : Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isSelected ? Colors.blue.shade300 : Colors.transparent,
+                          ),
+                        ),
+                        child: Text(
+                          tallaObj.talla,
+                          style: TextStyle(
+                            color: isSelected ? Colors.blue.shade700 : Colors.black87,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        tallaObj.talla,
-                        style: TextStyle(
-                          color: isSelected ? Colors.blue.shade700 : Colors.black87,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-
+                    );
+                  }).toList(),
+                ),
+              )
+              else 
+                const Text(
+                  'Agotado',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+            
             const SizedBox(height: 20),
 
             const Text(
@@ -321,9 +405,9 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
               ),
               child: Column(
                 children: [
-                  _buildDetailRow('Existencia total (Global)', '${widget.productoColor.stockTotal} pzas'),
+                  _buildDetailRow('Existencia total (Global)', '${widget.producto.stockTotal} pzas'),
                   const Divider(height: 24, color: Colors.grey),
-                  _buildDetailRow('Stock en ${colorSeleccionado.color} - Talla $tallaSeleccionada', '${tallaActual.stock} pzas'),
+                  _buildDetailRow('Stock en $nombresColores - Talla $tallaSeleccionada', '${tallaActual.stock} pzas'),
                   const Divider(height: 24, color: Colors.grey),
                   _buildDetailRow('Código de barras', tallaActual.codigoBarras),
                   const Divider(height: 24, color: Colors.grey),
@@ -355,7 +439,7 @@ class _DetalleProductoScreenState extends State<DetalleProductoScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: tallaActual.stock > 0 ? () {
+                onPressed: tieneStock && tallaActual.stock > 0 ? () {
                   setState(() {
                     CarritoData.carrito.add(Venta(producto: widget.producto, cantidad: cantidad, color: colorSeleccionado, talla: tallaActual.stock));
                   });

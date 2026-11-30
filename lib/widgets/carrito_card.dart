@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/core/style_colors.dart';
 import 'package:zapcontrol/data/carrito_data.dart';
-import 'package:zapcontrol/models/producto_talla.dart';
 import 'package:zapcontrol/models/venta.dart';
 import 'package:zapcontrol/screens/detalle_producto_screen.dart';
 
@@ -75,7 +74,7 @@ class _CarritoCardState extends State<CarritoCard> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        "${widget.venta.producto.marca} ${widget.venta.color.color}",
+                        "${widget.venta.producto.marca} ${widget.venta.color}",
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                     ],

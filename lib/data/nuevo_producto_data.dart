@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zapcontrol/models/nuevo_producto.dart';
 
 const List<String> marcas = [
   'Nike',
@@ -21,16 +20,6 @@ const List<String> tallas = [
   '30',
 ];
 
-const List<OpcionColor> colores = [
-  OpcionColor('Blanco', Color(0xFFFFFFFF)),
-  OpcionColor('Negro', Color(0xFF111111)),
-  OpcionColor('Gris', Color(0xFF8A94A6)),
-  OpcionColor('Azul', Color(0xFF2F5FE3)),
-  OpcionColor('Rojo', Color(0xFFE53935)),
-  OpcionColor('Café', Color(0xFF7B5333)),
-  OpcionColor('Verde', Color(0xFF2E9E5B)),
-  OpcionColor('Beige', Color(0xFFD9C3A0)),
-];
 
 const List<String> ubicaciones = [
   'Estante A1',
