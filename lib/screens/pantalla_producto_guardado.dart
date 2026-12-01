@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
-import 'package:zapcontrol/models/nuevo_producto.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:zapcontrol/models/producto.dart';
 import 'package:zapcontrol/widgets/codigo_barras.dart';
 
 const Color _azul = Color(0xFF2F5FE3);
@@ -10,11 +12,31 @@ const Color _textoSuave = Color(0xFF5B6577);
 class PantallaProductoGuardado extends StatelessWidget {
   final Producto producto;
 
-  const PantallaProductoGuardado({super.key, required this.producto});
+  const PantallaProductoGuardado({
+    super.key,
+    required this.producto,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final n = producto.variantes.length;
+    // Contar todas las variantes de las presentaciones.
+    final n = producto.colores.fold<int>(
+      0,
+      (total, presentacion) =>
+          total + presentacion.variantes.length,
+    );
+
+    // Calcular las existencias totales.
+    final totalPares = producto.colores.fold<int>(
+      0,
+      (total, presentacion) =>
+          total +
+          presentacion.variantes.fold<int>(
+            0,
+            (subtotal, variante) => subtotal + variante.stock,
+          ),
+    );
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -22,20 +44,28 @@ class PantallaProductoGuardado extends StatelessWidget {
         automaticallyImplyLeading: false,
         title: const Text(
           'Producto guardado',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          // Información general del producto.
           Row(
             children: [
               const CircleAvatar(
                 radius: 22,
                 backgroundColor: Color(0xFFE3F5EA),
-                child: Icon(Icons.check, color: Color(0xFF2E9E5B)),
+                child: Icon(
+                  Icons.check,
+                  color: Color(0xFF2E9E5B),
+                ),
               ),
+
               const SizedBox(width: 14),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,90 +77,233 @@ class PantallaProductoGuardado extends StatelessWidget {
                         fontSize: 17,
                       ),
                     ),
+
                     Text(
                       '$n ${n == 1 ? 'variante' : 'variantes'} · '
-                      '${producto.totalPares} pares · ${producto.ubicacion}',
-                      style: const TextStyle(color: _textoSuave, fontSize: 13),
+                      '$totalPares pares',
+                      style: const TextStyle(
+                        color: _textoSuave,
+                        fontSize: 13,
+                      ),
+                    ),
+
+                    Text(
+                      'SKU ${producto.sku}',
+                      style: const TextStyle(
+                        color: _textoSuave,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _borde),
-            ),
-            child: Column(
-              children: [
-                const Text(
-                  'Código de barras',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-                const SizedBox(height: 14),
-                CodigoBarras(ean13: producto.codigoBarras),
-                const SizedBox(height: 8),
-                Text(
-                  producto.codigoBarras,
-                  style: const TextStyle(letterSpacing: 2, color: _textoSuave),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE6ECFD),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    'SKU ${producto.sku}',
-                    style: const TextStyle(
-                      color: _azul,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
+
+          const SizedBox(height: 24),
+
+          const Text(
+            'Presentaciones registradas',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
             ),
           ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: _gris,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.qr_code_2, size: 56),
-                SizedBox(width: 14),
-                Expanded(
-                  child: Column(
+
+          const SizedBox(height: 12),
+
+          // Recorrer las presentaciones del producto.
+          ...producto.colores.map((presentacion) {
+            // Cada presentación tiene un solo color.
+            final nombreColor = presentacion.color.nombre;
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: _borde),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Fotografía y color.
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Código QR',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          presentacion.imagen,
+                          width: 105,
+                          height: 105,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: 105,
+                              height: 105,
+                              color: _gris,
+                              child: const Icon(
+                                Icons.image_not_supported_outlined,
+                                color: _textoSuave,
+                                size: 32,
+                              ),
+                            );
+                          },
                         ),
                       ),
-                      Text(
-                        'Identificador adicional',
-                        style: TextStyle(color: _textoSuave, fontSize: 13),
+
+                      const SizedBox(width: 14),
+
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Color',
+                              style: TextStyle(
+                                color: _textoSuave,
+                                fontSize: 12,
+                              ),
+                            ),
+
+                            const SizedBox(height: 4),
+
+                            Text(
+                              nombreColor,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            Text(
+                              '${presentacion.variantes.length} tallas',
+                              style: const TextStyle(
+                                color: _textoSuave,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
+
+                  const SizedBox(height: 16),
+
+                  const Divider(color: _borde),
+
+                  const Text(
+                    'Variantes',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Mostrar cada talla de la presentación.
+                  ...presentacion.variantes.map((variante) {
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: _gris,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Talla ${variante.talla}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+
+                              Text(
+                                '${variante.stock} pares',
+                                style: const TextStyle(
+                                  color: _textoSuave,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          const Text(
+                            'Código de barras',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          Center(
+                            child: CodigoBarras(
+                              ean13: variante.codigoBarras,
+                            ),
+                          ),
+
+                          const SizedBox(height: 18),
+
+                          const Text(
+                            'Código QR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          Center(
+                            child: QrImageView(
+                              data: variante.codigoBarras,
+                              version: QrVersions.auto,
+                              size: 140,
+                              backgroundColor: Colors.white,
+                              errorCorrectionLevel:
+                                  QrErrorCorrectLevel.M,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          Center(
+                            child: Text(
+                              variante.codigoBarras,
+                              style: const TextStyle(
+                                letterSpacing: 2,
+                                color: _textoSuave,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            );
+          }),
+
+          const SizedBox(height: 8),
+
+          // Botón de impresión.
           SizedBox(
             height: 56,
             child: FilledButton(
@@ -138,7 +311,11 @@ class PantallaProductoGuardado extends StatelessWidget {
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
-                    SnackBar(content: Text('Enviando $n etiquetas a imprimir')),
+                    SnackBar(
+                      content: Text(
+                        'Se prepararon $n etiquetas para imprimir.',
+                      ),
+                    ),
                   );
               },
               style: FilledButton.styleFrom(
@@ -148,14 +325,18 @@ class PantallaProductoGuardado extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Imprimir $n ${n == 1 ? 'etiqueta' : 'etiquetas'} '
-                '(una por variante)',
+                'Imprimir $n ${n == 1 ? 'etiqueta' : 'etiquetas'}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
+
           const SizedBox(height: 10),
+
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Registrar otro producto'),

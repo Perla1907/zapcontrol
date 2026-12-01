@@ -1,11 +1,12 @@
+import 'package:zapcontrol/models/color_producto.dart';
 import 'package:zapcontrol/models/producto.dart';
-import 'package:zapcontrol/models/producto_color.dart';
+
 
 class Venta {
   final Producto producto;
-  final ProductoColor color;
+  final ColorProducto color;
   int cantidad;
-  int talla;
+  String talla;
 
   Venta({
     required this.producto,

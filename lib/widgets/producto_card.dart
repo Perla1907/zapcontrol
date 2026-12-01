@@ -1,38 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/core/style_colors.dart';
-import 'package:zapcontrol/data/productos_data.dart';
 import 'package:zapcontrol/models/producto.dart';
-import 'package:zapcontrol/models/producto_color.dart';
+import 'package:zapcontrol/models/color_producto.dart';
 import 'package:zapcontrol/screens/detalle_producto_screen.dart';
+import 'package:zapcontrol/utils/formato_precio.dart';
 
-class ProductoCard extends StatefulWidget{
-
+class ProductoCard extends StatelessWidget {
   final Producto producto;
-  final ProductoColor productoColor;
+  final ColorProducto colorProducto;
 
   const ProductoCard({
-    super.key, 
+    super.key,
     required this.producto,
-    required this.productoColor,
+    required this.colorProducto,
   });
 
-  @override
-  State<ProductoCard> createState() => _ProductoCardState();
-}
-
-class _ProductoCardState extends State<ProductoCard> {
+  // Calculamos el stock sumando todas las variantes del color.
+  int get stockTotal {
+    return colorProducto.variantes.fold(
+      0,
+      (total, variante) => total + variante.stock,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    
+    // Obtener el nombre del color de esta presentación.
+    final nombreColor = colorProducto.color.nombre;
+
     return InkWell(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => DetalleProductoScreen(
-              producto: widget.producto,
-              productoColor: widget.productoColor,
+              producto: producto,
+              productoColor: colorProducto,
             ),
           ),
         );
@@ -43,11 +46,13 @@ class _ProductoCardState extends State<ProductoCard> {
         decoration: BoxDecoration(
           color: Colors.grey.shade50,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(
+            color: Colors.grey.shade200,
+          ),
         ),
         child: Row(
           children: [
-            // Imagen o contenedor del producto
+            // Imagen del producto desde Cloudinary.
             Container(
               width: 70,
               height: 70,
@@ -55,60 +60,100 @@ class _ProductoCardState extends State<ProductoCard> {
                 color: StyleColors.fondo,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Image.asset("assets/images/${widget.productoColor.imagen}"),
-              
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  colorProducto.imagen,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(
+                      Icons.image_not_supported,
+                    );
+                  },
+                ),
+              ),
             ),
+
             const SizedBox(width: 12),
-            
-            // Información del producto
+
+            // Información del producto.
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "${widget.producto.marca} ${widget.productoColor.color}",
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
                   Text(
-                    widget.producto.modelo, 
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                    '${producto.marca} $nombreColor',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
+
+                  const SizedBox(height: 2),
+
+                  Text(
+                    producto.modelo,
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 13,
+                    ),
+                  ),
+
                   const SizedBox(height: 4),
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        "\$ ${widget.producto.precio}",
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                        formatearPrecio(producto.precio),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
                       ),
-      
+
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
-                              color: StyleColors.categoriaFondo[widget.producto.categoria],
+                              color: StyleColors.categoriaFondo[
+                                  producto.categoria],
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              widget.producto.categoria,
-                              style: TextStyle(color: StyleColors.categoriaTexto[widget.producto.categoria], fontSize: 10, fontWeight: FontWeight.bold),
+                              producto.categoria,
+                              style: TextStyle(
+                                color: StyleColors.categoriaTexto[
+                                    producto.categoria],
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                          const Icon(Icons.chevron_right, color: Colors.grey, size: 18),
+
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Colors.grey,
+                            size: 18,
+                          ),
                         ],
                       ),
-                      ],
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Text("Stock: ${widget.productoColor.stockTotal}", 
-                    style: const TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.w500),
+
+                  const SizedBox(height: 4),
+
+                  Text(
+                    'Stock: $stockTotal',
+                    style: const TextStyle(
+                      color: Colors.green,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
