@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:zapcontrol/core/style_colors.dart';
 import 'package:zapcontrol/data/carrito_data.dart';
 import 'package:zapcontrol/models/producto.dart';
-import 'package:zapcontrol/screens/pantalla_categoria.dart';
 import 'package:zapcontrol/screens/pantalla_nuevo_producto.dart';
 import 'package:zapcontrol/screens/venta_screen.dart';
 import 'package:zapcontrol/services/api.dart';
+
 import 'package:zapcontrol/services/servicio_auth.dart';
 import 'package:zapcontrol/widgets/producto_card.dart';
 import 'package:zapcontrol/models/color_producto.dart';

@@ -6,7 +6,7 @@ class Venta {
   final Producto producto;
   final ColorProducto color;
   int cantidad;
-  int talla;
+  String talla;
 
   Venta({
     required this.producto,

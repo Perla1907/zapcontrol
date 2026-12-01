@@ -15,7 +15,6 @@ class ProductoCard extends StatelessWidget {
     required this.colorProducto,
   });
 
-
   // Calculamos el stock sumando todas las variantes del color.
   int get stockTotal {
     return colorProducto.variantes.fold(
@@ -26,12 +25,9 @@ class ProductoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Obtener el nombre del color de esta presentación.
+    final nombreColor = colorProducto.color.nombre;
 
-    // Obtener nombre de los colores
-  final nombresColores = colorProducto.colores
-    .map((color) => color.nombre)
-    .join(' / ');
-    
     return InkWell(
       onTap: () {
         Navigator.push(
@@ -50,11 +46,13 @@ class ProductoCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.grey.shade50,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(
+            color: Colors.grey.shade200,
+          ),
         ),
         child: Row(
           children: [
-            // Imagen del producto desde Cloudinary
+            // Imagen del producto desde Cloudinary.
             Container(
               width: 70,
               height: 70,
@@ -68,7 +66,9 @@ class ProductoCard extends StatelessWidget {
                   colorProducto.imagen,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
-                    return const Icon(Icons.image_not_supported);
+                    return const Icon(
+                      Icons.image_not_supported,
+                    );
                   },
                 ),
               ),
@@ -76,13 +76,13 @@ class ProductoCard extends StatelessWidget {
 
             const SizedBox(width: 12),
 
-            // Información del producto
+            // Información del producto.
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "${producto.marca} $nombresColores",
+                    '${producto.marca} $nombreColor',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
@@ -148,7 +148,7 @@ class ProductoCard extends StatelessWidget {
                   const SizedBox(height: 4),
 
                   Text(
-                    "Stock: $stockTotal",
+                    'Stock: $stockTotal',
                     style: const TextStyle(
                       color: Colors.green,
                       fontSize: 12,

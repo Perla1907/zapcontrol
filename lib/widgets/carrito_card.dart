@@ -118,7 +118,7 @@ class _CarritoCardState extends State<CarritoCard> {
                       Text("$cantidad", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, fontStyle: FontStyle.italic)),
 
                       ElevatedButton(
-                        onPressed: cantidad < widget.venta.talla ? () {
+                        onPressed: cantidad < widget.venta.cantidad ? () {
                           setState(() {
                             cantidad++;
                             widget.venta.cantidad = cantidad;

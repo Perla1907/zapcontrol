@@ -1,3 +1,4 @@
+
 class ColorCatalogo {
   final int idColor;
   final String nombre;
@@ -9,17 +10,20 @@ class ColorCatalogo {
     required this.codigoHex,
   });
 
+  // Recibir un color desde Flask.
   factory ColorCatalogo.fromJson(Map<String, dynamic> json) {
     return ColorCatalogo(
-      idColor: json['idColor'],
-      nombre: json['nombre'],
-      codigoHex: json['codigoHex'],
+      idColor: json['idColor'] as int,
+      nombre: json['nombre'] as String,
+      codigoHex: json['codigoHex'] as String,
     );
   }
 
-  ColorCatalogo.nuevo({
-    required this.idColor,
-    required this.nombre,
-    required this.codigoHex,
-  });
+  // Preparar los datos para registrar un color.
+  Map<String, dynamic> toJson() {
+    return {
+      'nombre': nombre,
+      'codigoHex': codigoHex,
+    };
+  }
 }

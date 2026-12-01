@@ -1,3 +1,4 @@
+
 class Variante {
   final int idVariante;
   final int idTalla;
@@ -5,7 +6,6 @@ class Variante {
   final int stock;
   final String codigoBarras;
 
-  // Constructor normal
   Variante({
     required this.idVariante,
     required this.idTalla,
@@ -14,31 +14,30 @@ class Variante {
     required this.codigoBarras,
   });
 
-  // Recibir datos desde Flask (GET)
+  // Recibir una variante desde Flask.
   factory Variante.fromJson(Map<String, dynamic> json) {
     return Variante(
-      idVariante: json['idVariante'],
-      idTalla: json['idTalla'],
+      idVariante: json['idVariante'] as int,
+      idTalla: json['idTalla'] as int,
       talla: json['talla'].toString(),
-      stock: json['stock'],
-      codigoBarras: json['codigoBarras'],
+      stock: json['stock'] as int,
+      codigoBarras: json['codigoBarras'] as String,
     );
   }
 
-  // Constructor para registrar una variante
+  // Crear una variante temporal antes de guardar el producto.
   Variante.nueva({
     required this.idTalla,
+    required this.talla,
     required this.stock,
-    required this.codigoBarras,
-  }) : idVariante = 0,
-       talla = '';
+  })  : idVariante = 0,
+        codigoBarras = '';
 
-  // Preparar datos para enviar a Flask (POST)
+  // Datos que necesita Flask para registrar la variante.
   Map<String, dynamic> toJson() {
     return {
       'idTalla': idTalla,
       'stock': stock,
-      'codigoBarras': codigoBarras,
     };
   }
 }
