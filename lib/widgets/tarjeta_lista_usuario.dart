@@ -9,9 +9,11 @@ class TarjetaListaUsuario extends StatelessWidget {
   final bool activo;
   final int ventasRegistradas;
   final ValueChanged<bool>? onEstadoChanged;
+  final int? idUsuario;
 
   const TarjetaListaUsuario({
     super.key,
+    this.idUsuario,
     required this.nombre,
     required this.usuario,
     required this.correo,
@@ -29,6 +31,7 @@ class TarjetaListaUsuario extends StatelessWidget {
           context,
           MaterialPageRoute(
             builder: (context) => PantallaDetalleUsuario(
+              idUsuario: idUsuario,
               nombre: nombre,
               usuario: usuario,
               correo: correo,
@@ -44,7 +47,7 @@ class TarjetaListaUsuario extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFFDCE5F2)),
+          border: Border.all(color: const Color(0xFFDCE5F2)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(10),
@@ -54,7 +57,7 @@ class TarjetaListaUsuario extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEDF2F8),
+                  color: const Color(0xFFEDF2F8),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
@@ -62,7 +65,9 @@ class TarjetaListaUsuario extends StatelessWidget {
                   color: Color(0xFF243955),
                 ),
               ),
+
               const SizedBox(width: 12),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +80,9 @@ class TarjetaListaUsuario extends StatelessWidget {
                         color: Color(0xFF172B4D),
                       ),
                     ),
+
                     const SizedBox(height: 4),
+
                     Text(
                       correo,
                       style: const TextStyle(
@@ -86,7 +93,7 @@ class TarjetaListaUsuario extends StatelessWidget {
                   ],
                 ),
               ),
-              // 👇 AQUÍ ESTÁ DE NUEVO TU BOTÓN (SWITCH)
+
               Switch(
                 value: activo,
                 onChanged: onEstadoChanged,
