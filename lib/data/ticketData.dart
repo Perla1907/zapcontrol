@@ -1,4 +1,3 @@
-import 'package:zapcontrol/data/productos_data.dart';
 import 'package:zapcontrol/models/ticket.dart';
 
 class Ticketdata {
@@ -7,7 +6,7 @@ class Ticketdata {
   Ticket ticketDeVenta = Ticket(
     folio: "ZP-000123",
     fecha: "20/09/2026",
-    listaCompra: productos,
+    listaCompra: [],
     iva: 383.68, // IVA (16%)
     total: 2781.68,
     metodoPago: "Efectivo",

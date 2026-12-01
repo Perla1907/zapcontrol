@@ -1,7 +1,6 @@
 
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zapcontrol/models/producto.dart';
 import 'package:zapcontrol/widgets/codigo_barras.dart';
 
@@ -23,7 +22,8 @@ class PantallaProductoGuardado extends StatelessWidget {
     // Contar todas las variantes de las presentaciones.
     final n = producto.colores.fold<int>(
       0,
-      (total, presentacion) => total + presentacion.variantes.length,
+      (total, presentacion) =>
+          total + presentacion.variantes.length,
     );
 
     // Calcular las existencias totales.
@@ -44,7 +44,9 @@ class PantallaProductoGuardado extends StatelessWidget {
         automaticallyImplyLeading: false,
         title: const Text(
           'Producto guardado',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: ListView(
@@ -61,7 +63,9 @@ class PantallaProductoGuardado extends StatelessWidget {
                   color: Color(0xFF2E9E5B),
                 ),
               ),
+
               const SizedBox(width: 14),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,6 +77,7 @@ class PantallaProductoGuardado extends StatelessWidget {
                         fontSize: 17,
                       ),
                     ),
+
                     Text(
                       '$n ${n == 1 ? 'variante' : 'variantes'} · '
                       '$totalPares pares',
@@ -81,6 +86,7 @@ class PantallaProductoGuardado extends StatelessWidget {
                         fontSize: 13,
                       ),
                     ),
+
                     Text(
                       'SKU ${producto.sku}',
                       style: const TextStyle(
@@ -108,9 +114,8 @@ class PantallaProductoGuardado extends StatelessWidget {
 
           // Recorrer las presentaciones del producto.
           ...producto.colores.map((presentacion) {
-            final nombresColores = presentacion.colores
-                .map((color) => color.nombre)
-                .join(', ');
+            // Cada presentación tiene un solo color.
+            final nombreColor = presentacion.color.nombre;
 
             return Container(
               margin: const EdgeInsets.only(bottom: 16),
@@ -123,14 +128,14 @@ class PantallaProductoGuardado extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Fotografía y colores.
+                  // Fotografía y color.
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Image.file(
-                          File(presentacion.imagen),
+                        child: Image.network(
+                          presentacion.imagen,
                           width: 105,
                           height: 105,
                           fit: BoxFit.cover,
@@ -148,27 +153,33 @@ class PantallaProductoGuardado extends StatelessWidget {
                           },
                         ),
                       ),
+
                       const SizedBox(width: 14),
+
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Colores',
+                              'Color',
                               style: TextStyle(
                                 color: _textoSuave,
                                 fontSize: 12,
                               ),
                             ),
+
                             const SizedBox(height: 4),
+
                             Text(
-                              nombresColores,
+                              nombreColor,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
                               ),
                             ),
+
                             const SizedBox(height: 8),
+
                             Text(
                               '${presentacion.variantes.length} tallas',
                               style: const TextStyle(
@@ -183,6 +194,7 @@ class PantallaProductoGuardado extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 16),
+
                   const Divider(color: _borde),
 
                   const Text(
@@ -217,6 +229,7 @@ class PantallaProductoGuardado extends StatelessWidget {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
+
                               Text(
                                 '${variante.stock} pares',
                                 style: const TextStyle(
@@ -236,7 +249,7 @@ class PantallaProductoGuardado extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
 
                           Center(
                             child: CodigoBarras(
@@ -244,7 +257,30 @@ class PantallaProductoGuardado extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 18),
+
+                          const Text(
+                            'Código QR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          Center(
+                            child: QrImageView(
+                              data: variante.codigoBarras,
+                              version: QrVersions.auto,
+                              size: 140,
+                              backgroundColor: Colors.white,
+                              errorCorrectionLevel:
+                                  QrErrorCorrectLevel.M,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
 
                           Center(
                             child: Text(
