@@ -18,6 +18,10 @@ class _PantallaLoginState extends State<PantallaLogin> {
   bool _cargando = false;
   bool _ocultarPass = true;
 
+  final Color fondo = const Color(0xFF162238);
+  final Color morado = const Color(0xFF6750A4);
+  final Color borde = const Color(0xFF777D89);
+
   @override
   void dispose() {
     _usuarioCtrl.dispose();
@@ -26,148 +30,235 @@ class _PantallaLoginState extends State<PantallaLogin> {
   }
 
   Future<void> _iniciarSesion() async {
-    // Valida que los campos no esten vacios
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _cargando = true);
+    setState(() {
+      _cargando = true;
+    });
 
-    //Simula el tiempo de espera de un servidor
-
-    await Future.delayed(const Duration(milliseconds: 800));
-
-    //Busca el usuario en la data local, la que se creo en el apartado de data llamada usuarios.dart
-    final usuario = _auth.iniciarSesion(_usuarioCtrl.text, _passCtrl.text);
-
-    if (!mounted) return;
-    setState(() => _cargando = false);
-
-    //Condicion dependiendo el resultado
-
-    if (usuario == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Usuario o contraseña incorrectos')),
+    try {
+      final usuario = await _auth.iniciarSesion(
+        _usuarioCtrl.text.trim(),
+        _passCtrl.text,
       );
-      return;
+
+      if (!mounted) return;
+
+      if (usuario != null) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const PantallaPrincipalZap()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Usuario o contraseña incorrectos'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo conectar con el servidor'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _cargando = false;
+        });
+      }
     }
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => PantallaPrincipalZap()),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF122036),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      width: 90,
-                      height: 90,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'ZapControl',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Color(0xFF122036),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Column(
-                      children: [
-                        TextFormField(
-                          style: TextStyle(color: Color(0xFFECEDEE)),
+      backgroundColor: fondo,
+      body: SizedBox.expand(
+        child: ColoredBox(
+          color: fondo,
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 48),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          width: 90,
+                          height: 55,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+
+                      const SizedBox(height: 38),
+
+                      const Text(
+                        'ZapControl',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 27,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 55),
+
+                      SizedBox(
+                        height: 56,
+                        child: TextFormField(
                           controller: _usuarioCtrl,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelStyle: TextStyle(color: Colors.white),
-                            labelText: 'Usuario o correo',
-                            prefixIcon: Icon(
-                              Icons.person_outlined,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Usuario o correo',
+                            hintStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.person_outline,
                               color: Colors.white,
                             ),
-                            border: OutlineInputBorder(),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 16,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: BorderSide(color: borde),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: const BorderSide(color: Colors.white),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: const BorderSide(color: Colors.red),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: const BorderSide(color: Colors.red),
+                            ),
                           ),
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) {
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
                               return 'Ingresa tu usuario o correo';
                             }
                             return null;
                           },
                         ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          style: TextStyle(color: Color(0xFFECEDEE)),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      SizedBox(
+                        height: 56,
+                        child: TextFormField(
                           controller: _passCtrl,
                           obscureText: _ocultarPass,
-                          onFieldSubmitted: (value) => _iniciarSesion(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
                           decoration: InputDecoration(
-                            labelStyle: TextStyle(color: Colors.white),
-                            labelText: 'Contraseña',
+                            hintText: 'Contraseña',
+                            hintStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                            ),
                             prefixIcon: const Icon(
                               Icons.lock_outline,
                               color: Colors.white,
                             ),
-                            border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  _ocultarPass = !_ocultarPass;
+                                });
+                              },
                               icon: Icon(
                                 _ocultarPass
                                     ? Icons.visibility_off
                                     : Icons.visibility,
                                 color: Colors.white,
                               ),
-                              onPressed: () =>
-                                  setState(() => _ocultarPass = !_ocultarPass),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 16,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: BorderSide(color: borde),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: const BorderSide(color: Colors.white),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: const BorderSide(color: Colors.red),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide: const BorderSide(color: Colors.red),
                             ),
                           ),
-                          validator: (v) {
-                            if (v == null || v.isEmpty) {
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
                               return 'Ingresa tu contraseña';
                             }
                             return null;
                           },
                         ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: FilledButton(
-                            onPressed: _cargando ? null : _iniciarSesion,
-                            child: _cargando
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Text('Iniciar sesión'),
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      SizedBox(
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: _cargando ? null : _iniciarSesion,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: morado,
+                            disabledBackgroundColor: morado,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: const StadiumBorder(),
                           ),
+                          child: _cargando
+                              ? const SizedBox(
+                                  height: 22,
+                                  width: 22,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text(
+                                  'Iniciar sesión',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
