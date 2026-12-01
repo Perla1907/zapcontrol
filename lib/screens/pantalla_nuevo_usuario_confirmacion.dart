@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:zapcontrol/screens/pantalla_lista_usuario.dart';
+import 'package:zapcontrol/services/servicio_auth.dart';
 
 class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
+  final int idUsuario;
   final String nombre;
   final String usuario;
   final String rol;
   final String correo;
-  final String password;
 
   const PantallaNuevoUsuarioConfirmacion({
     super.key,
+    required this.idUsuario,
     required this.nombre,
     required this.usuario,
     required this.rol,
     required this.correo,
-    required this.password,
   });
 
   @override
@@ -33,13 +35,12 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20.0),
         children: [
-
           Center(
             child: Container(
               width: 72,
               height: 72,
               decoration: const BoxDecoration(
-                color: Color(0xFFE2F4E8), 
+                color: Color(0xFFE2F4E8),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -79,8 +80,6 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
                 _filaDetalle('Rol', rol),
                 const Divider(height: 24, color: Color(0xFFEDF2F8)),
                 _filaDetalle('Correo', correo),
-                const Divider(height: 24, color: Color(0xFFEDF2F8)),
-                _filaDetalle('Contraseña temporal', password),
               ],
             ),
           ),
@@ -89,12 +88,35 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () async {
+                try {
+                  final mensaje = await ServicioAuth().enviarAccesoUsuario(
+                    idUsuario,
+                  );
+
+                  if (!context.mounted) return;
+
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(mensaje)));
+                } catch (e) {
+                  if (!context.mounted) return;
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        e.toString().replaceFirst('Exception: ', ''),
+                      ),
+                    ),
+                  );
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: azul,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 42),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 elevation: 0,
               ),
@@ -114,7 +136,7 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                Navigator.pop(context);
+                Navigator.pop(context, true);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEDF2F8),
@@ -137,6 +159,13 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PantallaListaUsuario(),
+                  ),
+                  (route) => route.isFirst,
+                );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEDF2F8),
