@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/screens/pantalla_categoria.dart';
 import 'package:zapcontrol/screens/pantalla_lista_usuario.dart';
+import 'package:zapcontrol/screens/historial_ventas_screen.dart';
 
 class PantallaMasOpciones extends StatefulWidget {
-  const PantallaMasOpciones({Key? key}) : super(key: key);
+  const PantallaMasOpciones({super.key});
 
   @override
   State<PantallaMasOpciones> createState() => _PantallaMasOpcionesState();
 }
 
 class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
-  bool _notificacionesEnabled = true;
-  bool _modoOscuroEnabled = false;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -32,10 +30,15 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
             const Text('Configuración'),
           ],
         ),
-        titleTextStyle: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.black, fontSize: 22),
+        titleTextStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1,
+          color: Colors.black,
+          fontSize: 22,
+        ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             Container(
@@ -53,12 +56,6 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
               ),
               child: Column(
                 children: [
-                  /*_buildConfigItem(
-                    icon: Icons.person_outlined,
-                    title: 'Perfil de usuario',
-                    onTap: () {},
-                  ),
-                  _buildDivider(),*/
                   _buildConfigItem(
                     icon: Icons.inventory_2_outlined,
                     title: 'Usuarios',
@@ -71,16 +68,11 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                       );
                     },
                   ),
-                  /*_buildDivider(),
-                  _buildConfigItem(
-                    icon: Icons.local_offer_outlined,
-                    title: 'Sucursales',
-                    onTap: () {},
-                  ),*/
                   _buildDivider(),
+
                   _buildConfigItem(
                     icon: Icons.settings_outlined,
-                    title: 'Categorias',
+                    title: 'Categorías',
                     onTap: () {
                       Navigator.push(
                         context,
@@ -90,81 +82,19 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                       );
                     },
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.shade200),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 12.0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Notificaciones',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        Switch(
-                          value: _notificacionesEnabled,
-                          activeThumbColor: const Color(0xFF2196F3),
-                          onChanged: (value) {
-                            setState(() {
-                              _notificacionesEnabled = value;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
                   _buildDivider(),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 12.0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Modo Oscuro',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF0F172A),
-                          ),
+
+                  _buildConfigItem(
+                    icon: Icons.history,
+                    title: 'Historial de ventas',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const HistorialVentasScreen(),
                         ),
-                        Switch(
-                          value: _modoOscuroEnabled,
-                          activeThumbColor: Colors.blue,
-                          onChanged: (value) {
-                            setState(() {
-                              _modoOscuroEnabled = value;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 ],
               ),
