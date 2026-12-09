@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:zapcontrol/screens/ticket_venta.dart';
 
 class PantallaVentaRegistrada extends StatelessWidget {
@@ -150,4 +151,8 @@ class PantallaVentaRegistrada extends StatelessWidget {
       ),
     );
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5

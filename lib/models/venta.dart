@@ -16,3 +16,9 @@ class Venta {
     required this.talla,
   });
 }
+=======
+    required this.cantidad,
+    required this.talla
+  });
+}
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5

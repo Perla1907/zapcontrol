@@ -1,4 +1,3 @@
-
 import 'color_catalogo.dart';
 import 'variante.dart';
 
@@ -48,6 +47,6 @@ class ColorProducto {
     required this.color,
     required this.imagen,
     required this.variantes,
-  })  : idColorProducto = 0,
-        idColor = color.idColor;
+  }) : idColorProducto = 0,
+       idColor = color.idColor;
 }

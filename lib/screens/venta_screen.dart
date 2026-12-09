@@ -308,6 +308,7 @@ class _VentaScreenState extends State<VentaScreen> {
             const Text('Nueva venta'),
           ],
         ),
+<<<<<<< HEAD
         titleTextStyle: const TextStyle(
           fontWeight: FontWeight.bold,
           letterSpacing: 1,
@@ -547,3 +548,10 @@ class _VentaScreenState extends State<VentaScreen> {
     );
   }
 }
+=======
+        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87)),
+      ],
+    );
+  }
+}
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5

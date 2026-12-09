@@ -1,5 +1,8 @@
 import 'dart:convert';
+<<<<<<< HEAD
 
+=======
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
 import 'package:zapcontrol/models/categoria.dart';
@@ -13,11 +16,22 @@ class ResultadoVariante {
   final int idVariante;
   final String codigoBarras;
 
+<<<<<<< HEAD
   ResultadoVariante({required this.idVariante, required this.codigoBarras});
 }
 
 class Api {
   static const String baseUrl = 'http://10.201.237.146:5000/api';
+=======
+  ResultadoVariante({
+    required this.idVariante,
+    required this.codigoBarras,
+  });
+}
+
+class Api {
+  static const String baseUrl = 'http://10.201.237.226:5000/api';
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
   // Obtener todas las categorías
   static Future<List<Categoria>> obtenerCategorias() async {
@@ -39,7 +53,13 @@ class Api {
 
     final respuesta = await http.post(
       url,
+<<<<<<< HEAD
       headers: {'Content-Type': 'application/json'},
+=======
+      headers: {
+        'Content-Type': 'application/json',
+      },
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
       body: jsonEncode(categoria.toJson()),
     );
 
@@ -63,15 +83,27 @@ class Api {
       parametros['disponibilidad'] = disponibilidad;
     }
 
+<<<<<<< HEAD
     final url = Uri.parse('$baseUrl/productos')
         .replace(queryParameters: parametros.isEmpty ? null : parametros);
+=======
+    final url = Uri.parse('$baseUrl/productos').replace(
+      queryParameters: parametros.isEmpty ? null : parametros,
+    );
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
     final respuesta = await http.get(url);
 
     if (respuesta.statusCode == 200) {
       final List<dynamic> datos = jsonDecode(respuesta.body);
 
+<<<<<<< HEAD
       return datos.map((json) => Producto.fromJson(json)).toList();
+=======
+      return datos
+          .map((json) => Producto.fromJson(json))
+          .toList();
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     } else {
       throw Exception('Error al consultar los productos');
     }
@@ -104,7 +136,13 @@ class Api {
 
     final respuesta = await http.post(
       url,
+<<<<<<< HEAD
       headers: {'Content-Type': 'application/json'},
+=======
+      headers: {
+        'Content-Type': 'application/json',
+      },
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
       body: jsonEncode(producto.toJson()),
     );
 
@@ -126,7 +164,13 @@ class Api {
     required int idProducto,
     required ColorProducto colorProducto,
   }) async {
+<<<<<<< HEAD
     final uri = Uri.parse('$baseUrl/productos/$idProducto/colores');
+=======
+    final uri = Uri.parse(
+      '$baseUrl/productos/$idProducto/colores',
+    );
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
     // Obtener la extensión del archivo
     final extension = path.extension(colorProducto.imagen).toLowerCase();
@@ -178,7 +222,13 @@ class Api {
       return datos['idColorProducto'];
     }
 
+<<<<<<< HEAD
     throw Exception(datos['error'] ?? 'No se pudo registrar la presentación');
+=======
+    throw Exception(
+      datos['error'] ?? 'No se pudo registrar la presentación',
+    );
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   }
 
   // Registrar una variante de producto
@@ -187,7 +237,13 @@ class Api {
     required Variante variante,
   }) async {
     final respuesta = await http.post(
+<<<<<<< HEAD
       Uri.parse('$baseUrl/colores-producto/$idColorProducto/variantes'),
+=======
+      Uri.parse(
+        '$baseUrl/colores-producto/$idColorProducto/variantes',
+      ),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode(variante.toJson()),
     );
@@ -201,7 +257,13 @@ class Api {
       );
     }
 
+<<<<<<< HEAD
     throw Exception(datos['error'] ?? 'No se pudo registrar la variante');
+=======
+    throw Exception(
+      datos['error'] ?? 'No se pudo registrar la variante',
+    );
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   }
 
   // Consultar colores
@@ -233,7 +295,14 @@ class Api {
     final respuesta = await http.post(
       Uri.parse('$baseUrl/colores'),
       headers: {'Content-Type': 'application/json'},
+<<<<<<< HEAD
       body: jsonEncode({'nombre': nombre, 'codigoHex': codigoHex}),
+=======
+      body: jsonEncode({
+        'nombre': nombre,
+        'codigoHex': codigoHex,
+      }),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     );
 
     final datos = jsonDecode(respuesta.body);
@@ -251,6 +320,10 @@ class Api {
     );
   }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   // Consultar tallas
   static Future<List<Talla>> obtenerTallas() async {
     final url = Uri.parse('$baseUrl/tallas');
@@ -260,7 +333,13 @@ class Api {
     final datos = jsonDecode(respuesta.body);
 
     if (respuesta.statusCode == 200) {
+<<<<<<< HEAD
       return (datos as List).map((json) => Talla.fromJson(json)).toList();
+=======
+      return (datos as List)
+          .map((json) => Talla.fromJson(json))
+          .toList();
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     } else {
       final mensaje = datos is Map
           ? datos['error'] ?? 'Error al consultar las tallas'
@@ -271,21 +350,44 @@ class Api {
   }
 
   // Registrar una talla
+<<<<<<< HEAD
   static Future<Talla> registrarTalla({required String talla}) async {
     final respuesta = await http.post(
       Uri.parse('$baseUrl/tallas'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'talla': talla}),
+=======
+  static Future<Talla> registrarTalla({
+    required String talla,
+  }) async {
+    final respuesta = await http.post(
+      Uri.parse('$baseUrl/tallas'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'talla': talla,
+      }),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     );
 
     final datos = jsonDecode(respuesta.body);
 
     if (respuesta.statusCode == 201) {
+<<<<<<< HEAD
       return Talla(idTalla: datos['idTalla'], talla: talla);
+=======
+      return Talla(
+        idTalla: datos['idTalla'],
+        talla: talla,
+      );
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     }
 
     throw Exception(
       datos['error'] ?? datos['mensaje'] ?? 'No se pudo registrar la talla',
     );
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5

@@ -1,4 +1,3 @@
-
 class Apartado {
   final int idApartado;
   final int? idVenta;

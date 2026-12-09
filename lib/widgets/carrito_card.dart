@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/core/style_colors.dart';
+<<<<<<< HEAD
 import 'package:zapcontrol/models/venta.dart';
 import 'package:zapcontrol/data/carrito_data.dart';
 import 'package:zapcontrol/screens/detalle_producto_screen.dart';
@@ -16,6 +17,7 @@ class CarritoCard extends StatefulWidget {
 }
 
 class _CarritoCardState extends State<CarritoCard> {
+<<<<<<< HEAD
   late int cantidad;
 
   int get stockDisponible {
@@ -106,6 +108,10 @@ class _CarritoCardState extends State<CarritoCard> {
         ),
         child: Row(
           children: [
+<<<<<<< HEAD
+=======
+            // Imagen o contenedor del producto
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             Container(
               width: 70,
               height: 70,
@@ -113,6 +119,7 @@ class _CarritoCardState extends State<CarritoCard> {
                 color: StyleColors.fondo,
                 borderRadius: BorderRadius.circular(12),
               ),
+<<<<<<< HEAD
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
@@ -136,6 +143,7 @@ class _CarritoCardState extends State<CarritoCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+<<<<<<< HEAD
                   Text(
                     '${producto.marca} ${colorProducto.color.nombre}',
                     style: const TextStyle(
@@ -229,6 +237,7 @@ class _CarritoCardState extends State<CarritoCard> {
                         ),
                       ),
                     ],
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                   ),
 
                   const SizedBox(height: 2),
@@ -262,4 +271,8 @@ class _CarritoCardState extends State<CarritoCard> {
       ),
     );
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5

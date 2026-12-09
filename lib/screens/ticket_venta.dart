@@ -404,22 +404,37 @@ class _TicketVentaState extends State<TicketVenta> {
     );
   }
 
+<<<<<<< HEAD
+=======
+  // Widget reutilizable para los datos del ticket
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   Widget datoTicket(String etiqueta, String valor) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+<<<<<<< HEAD
           Text(etiqueta, style: const TextStyle(color: Colors.grey)),
           Flexible(
             child: Text(
               valor,
               textAlign: TextAlign.right,
+<<<<<<< HEAD
               style: const TextStyle(fontWeight: FontWeight.bold),
+=======
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             ),
           ),
         ],
       ),
     );
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5

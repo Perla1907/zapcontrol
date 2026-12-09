@@ -1,19 +1,37 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 
 class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
+=======
+import 'package:zapcontrol/screens/pantalla_lista_usuario.dart';
+import 'package:zapcontrol/services/servicio_auth.dart';
+
+class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
+  final int idUsuario;
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   final String nombre;
   final String usuario;
   final String rol;
   final String correo;
+<<<<<<< HEAD
   final String password;
 
   const PantallaNuevoUsuarioConfirmacion({
     super.key,
+=======
+
+  const PantallaNuevoUsuarioConfirmacion({
+    super.key,
+    required this.idUsuario,
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     required this.nombre,
     required this.usuario,
     required this.rol,
     required this.correo,
+<<<<<<< HEAD
     required this.password,
+=======
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   });
 
   @override
@@ -33,13 +51,20 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20.0),
         children: [
+<<<<<<< HEAD
 
+=======
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
           Center(
             child: Container(
               width: 72,
               height: 72,
               decoration: const BoxDecoration(
+<<<<<<< HEAD
                 color: Color(0xFFE2F4E8), 
+=======
+                color: Color(0xFFE2F4E8),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -79,8 +104,11 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
                 _filaDetalle('Rol', rol),
                 const Divider(height: 24, color: Color(0xFFEDF2F8)),
                 _filaDetalle('Correo', correo),
+<<<<<<< HEAD
                 const Divider(height: 24, color: Color(0xFFEDF2F8)),
                 _filaDetalle('Contraseña temporal', password),
+=======
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
               ],
             ),
           ),
@@ -89,12 +117,44 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
+<<<<<<< HEAD
               onPressed: () {},
               style: ElevatedButton.styleFrom(
                 backgroundColor: azul,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
+=======
+              onPressed: () async {
+                try {
+                  final mensaje = await ServicioAuth().enviarAccesoUsuario(
+                    idUsuario,
+                  );
+
+                  if (!context.mounted) return;
+
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(mensaje)));
+                } catch (e) {
+                  if (!context.mounted) return;
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        e.toString().replaceFirst('Exception: ', ''),
+                      ),
+                    ),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: azul,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 42),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                 ),
                 elevation: 0,
               ),
@@ -114,7 +174,11 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
+<<<<<<< HEAD
                 Navigator.pop(context);
+=======
+                Navigator.pop(context, true);
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEDF2F8),
@@ -137,6 +201,16 @@ class PantallaNuevoUsuarioConfirmacion extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
+<<<<<<< HEAD
+=======
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PantallaListaUsuario(),
+                  ),
+                  (route) => route.isFirst,
+                );
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEDF2F8),
