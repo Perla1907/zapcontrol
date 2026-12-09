@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/screens/pantalla_categoria.dart';
 import 'package:zapcontrol/screens/pantalla_lista_usuario.dart';
+import 'package:zapcontrol/screens/apartados_screen.dart';
 
 class PantallaMasOpciones extends StatefulWidget {
-  const PantallaMasOpciones({Key? key}) : super(key: key);
+  const PantallaMasOpciones({super.key});
 
   @override
   State<PantallaMasOpciones> createState() => _PantallaMasOpcionesState();
@@ -32,10 +33,15 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
             const Text('Configuración'),
           ],
         ),
-        titleTextStyle: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.black, fontSize: 22),
+        titleTextStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1,
+          color: Colors.black,
+          fontSize: 22,
+        ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             Container(
@@ -53,12 +59,6 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
               ),
               child: Column(
                 children: [
-                  /*_buildConfigItem(
-                    icon: Icons.person_outlined,
-                    title: 'Perfil de usuario',
-                    onTap: () {},
-                  ),
-                  _buildDivider(),*/
                   _buildConfigItem(
                     icon: Icons.inventory_2_outlined,
                     title: 'Usuarios',
@@ -71,21 +71,28 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                       );
                     },
                   ),
-                  /*_buildDivider(),
-                  _buildConfigItem(
-                    icon: Icons.local_offer_outlined,
-                    title: 'Sucursales',
-                    onTap: () {},
-                  ),*/
                   _buildDivider(),
                   _buildConfigItem(
                     icon: Icons.settings_outlined,
-                    title: 'Categorias',
+                    title: 'Categorías',
                     onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => PantallaCategorias(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDivider(),
+                  _buildConfigItem(
+                    icon: Icons.bookmark_outline,
+                    title: 'Apartados',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ApartadosScreen(),
                         ),
                       );
                     },
@@ -103,7 +110,7 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                   BoxShadow(
                     color: Colors.grey.withOpacity(0.05),
                     blurRadius: 10,
-                    offset: Offset(0, 4),
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -111,8 +118,8 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 12.0,
+                      horizontal: 16,
+                      vertical: 12,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -140,8 +147,8 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                   _buildDivider(),
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 12.0,
+                      horizontal: 16,
+                      vertical: 12,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

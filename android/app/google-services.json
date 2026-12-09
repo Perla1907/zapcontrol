@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1045146374010",
+    "project_id": "zapcontrol-99483",
+    "storage_bucket": "zapcontrol-99483.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1045146374010:android:3c461c7dcbb499cfb190c3",
+        "android_client_info": {
+          "package_name": "com.example.zapcontrol"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzUic9iQl0WqPTXjGWsx90A20ItAVKjsI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

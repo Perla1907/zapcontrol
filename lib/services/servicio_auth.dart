@@ -4,7 +4,11 @@ import 'package:http/http.dart' as http;
 import 'package:zapcontrol/models/usuarios.dart';
 
 class ServicioAuth {
-  static const String _url = 'http://127.0.0.1:5000';
+<<<<<<< HEAD
+  static const String _url = 'http://10.201.237.226:5000';
+=======
+  static const String _url = 'http://10.201.237.226:5000';
+>>>>>>> feature/perla-productos-inventario
 
   static Usuarios? usuarioActual;
   static String? _cookieSesion;

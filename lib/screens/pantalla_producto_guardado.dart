@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zapcontrol/models/producto.dart';
+import 'package:zapcontrol/screens/pantalla_nuevo_producto.dart';
 import 'package:zapcontrol/widgets/codigo_barras.dart';
 
 const Color _azul = Color(0xFF2F5FE3);
@@ -12,18 +12,14 @@ const Color _textoSuave = Color(0xFF5B6577);
 class PantallaProductoGuardado extends StatelessWidget {
   final Producto producto;
 
-  const PantallaProductoGuardado({
-    super.key,
-    required this.producto,
-  });
+  const PantallaProductoGuardado({super.key, required this.producto});
 
   @override
   Widget build(BuildContext context) {
     // Contar todas las variantes de las presentaciones.
     final n = producto.colores.fold<int>(
       0,
-      (total, presentacion) =>
-          total + presentacion.variantes.length,
+      (total, presentacion) => total + presentacion.variantes.length,
     );
 
     // Calcular las existencias totales.
@@ -44,10 +40,32 @@ class PantallaProductoGuardado extends StatelessWidget {
         automaticallyImplyLeading: false,
         title: const Text(
           'Producto guardado',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Card(
+                elevation: 0,
+                color: _gris,
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: InkWell(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Icon(Icons.close, size: 21),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -58,10 +76,7 @@ class PantallaProductoGuardado extends StatelessWidget {
               const CircleAvatar(
                 radius: 22,
                 backgroundColor: Color(0xFFE3F5EA),
-                child: Icon(
-                  Icons.check,
-                  color: Color(0xFF2E9E5B),
-                ),
+                child: Icon(Icons.check, color: Color(0xFF2E9E5B)),
               ),
 
               const SizedBox(width: 14),
@@ -81,18 +96,12 @@ class PantallaProductoGuardado extends StatelessWidget {
                     Text(
                       '$n ${n == 1 ? 'variante' : 'variantes'} · '
                       '$totalPares pares',
-                      style: const TextStyle(
-                        color: _textoSuave,
-                        fontSize: 13,
-                      ),
+                      style: const TextStyle(color: _textoSuave, fontSize: 13),
                     ),
 
                     Text(
                       'SKU ${producto.sku}',
-                      style: const TextStyle(
-                        color: _textoSuave,
-                        fontSize: 13,
-                      ),
+                      style: const TextStyle(color: _textoSuave, fontSize: 13),
                     ),
                   ],
                 ),
@@ -104,17 +113,13 @@ class PantallaProductoGuardado extends StatelessWidget {
 
           const Text(
             'Presentaciones registradas',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
 
           const SizedBox(height: 12),
 
           // Recorrer las presentaciones del producto.
           ...producto.colores.map((presentacion) {
-            // Cada presentación tiene un solo color.
             final nombreColor = presentacion.color.nombre;
 
             return Container(
@@ -199,10 +204,7 @@ class PantallaProductoGuardado extends StatelessWidget {
 
                   const Text(
                     'Variantes',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                   ),
 
                   const SizedBox(height: 10),
@@ -220,8 +222,7 @@ class PantallaProductoGuardado extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 'Talla ${variante.talla}',
@@ -232,9 +233,7 @@ class PantallaProductoGuardado extends StatelessWidget {
 
                               Text(
                                 '${variante.stock} pares',
-                                style: const TextStyle(
-                                  color: _textoSuave,
-                                ),
+                                style: const TextStyle(color: _textoSuave),
                               ),
                             ],
                           ),
@@ -252,9 +251,7 @@ class PantallaProductoGuardado extends StatelessWidget {
                           const SizedBox(height: 10),
 
                           Center(
-                            child: CodigoBarras(
-                              ean13: variante.codigoBarras,
-                            ),
+                            child: CodigoBarras(ean13: variante.codigoBarras),
                           ),
 
                           const SizedBox(height: 18),
@@ -275,8 +272,7 @@ class PantallaProductoGuardado extends StatelessWidget {
                               version: QrVersions.auto,
                               size: 140,
                               backgroundColor: Colors.white,
-                              errorCorrectionLevel:
-                                  QrErrorCorrectLevel.M,
+                              errorCorrectionLevel: QrErrorCorrectLevel.M,
                             ),
                           ),
 
@@ -338,7 +334,14 @@ class PantallaProductoGuardado extends StatelessWidget {
           const SizedBox(height: 10),
 
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const PantallaNuevoProducto(),
+                ),
+              );
+            },
             child: const Text('Registrar otro producto'),
           ),
         ],

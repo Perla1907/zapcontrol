@@ -5,22 +5,18 @@ import 'package:zapcontrol/models/producto.dart';
 import 'package:zapcontrol/screens/pantalla_nuevo_producto.dart';
 import 'package:zapcontrol/screens/venta_screen.dart';
 import 'package:zapcontrol/services/api.dart';
-
 import 'package:zapcontrol/services/servicio_auth.dart';
 import 'package:zapcontrol/widgets/producto_card.dart';
 import 'package:zapcontrol/models/color_producto.dart';
 
 class ProductosScreen extends StatefulWidget {
-  const ProductosScreen({
-    super.key,
-  });
+  const ProductosScreen({super.key});
 
   @override
   State<ProductosScreen> createState() => _ProductosScreenState();
 }
 
 class _ProductosScreenState extends State<ProductosScreen> {
-
   late Future<List<Producto>> _productosFuture;
 
   @override
@@ -30,22 +26,50 @@ class _ProductosScreenState extends State<ProductosScreen> {
   }
 
   void _recargarProductos() {
+    if (!mounted) return;
+
     setState(() {
       _productosFuture = Api.obtenerProductosCompletos();
     });
   }
 
-  final bool esAdministrador = ServicioAuth.usuarioActual?.rol == "Administrador";
+  Future<void> _abrirRegistroProducto() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PantallaNuevoProducto()),
+    );
+
+    if (!mounted) return;
+
+    // Actualizar el catálogo al regresar del registro.
+    _recargarProductos();
+  }
+
+  Future<void> _abrirVenta() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => VentaScreen()),
+    );
+
+    if (!mounted) return;
+
+    // Consultar nuevamente los productos y sus existencias.
+    _recargarProductos();
+  }
+
+  final bool esAdministrador =
+      ServicioAuth.usuarioActual?.rol == "Administrador";
+
   final bool esGerente = ServicioAuth.usuarioActual?.rol == "Gerente";
 
   String _categoriaSeleccionada = "Todos";
 
   final List<String> _categorias = ["Todos", "Deportivo", "Casual", "Escolar"];
+
   String _busqueda = '';
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -63,37 +87,29 @@ class _ProductosScreenState extends State<ProductosScreen> {
             const Text('Productos'),
           ],
         ),
-        titleTextStyle: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.black, fontSize: 22),
+        titleTextStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1,
+          color: Colors.black,
+          fontSize: 22,
+        ),
         actions: [
           if (esAdministrador || esGerente)
             IconButton(
               icon: const Icon(Icons.add),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => PantallaNuevoProducto(),
-                  ),
-                );
-              },
+              onPressed: _abrirRegistroProducto,
             ),
+
           Stack(
             children: [
               IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => VentaScreen(),
-                    ),
-                  );
-                }, 
-                icon: const Icon(Icons.shopping_cart_outlined), 
+                onPressed: _abrirVenta,
+                icon: const Icon(Icons.shopping_cart_outlined),
                 iconSize: 35,
               ),
               Positioned(
-                bottom: 30, 
-                left: 23,  
+                bottom: 30,
+                left: 23,
                 child: Container(
                   width: 15,
                   height: 15,
@@ -103,26 +119,25 @@ class _ProductosScreenState extends State<ProductosScreen> {
                   ),
                   child: Center(
                     child: Text(
-                      "${CarritoData.carrito.length}", 
+                      "${CarritoData.carrito.length}",
                       style: const TextStyle(
-                        color: Colors.white, 
-                        fontSize: 10, 
+                        color: Colors.white,
+                        fontSize: 10,
                         fontWeight: FontWeight.bold,
-                      ), 
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),
-                ), 
+                ),
               ),
             ],
-          )
+          ),
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: Column(
           children: [
-            
             // Buscador
             TextField(
               decoration: InputDecoration(
@@ -149,7 +164,6 @@ class _ProductosScreenState extends State<ProductosScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: _categorias.map((cat) {
-                  // Evaluamos si este botón en particular es el seleccionado
                   final bool esSeleccionado = _categoriaSeleccionada == cat;
 
                   return Padding(
@@ -157,16 +171,19 @@ class _ProductosScreenState extends State<ProductosScreen> {
                     child: ElevatedButton(
                       onPressed: () {
                         setState(() {
-                          // Al presionar, este botón pasa a ser el activo
                           _categoriaSeleccionada = cat;
                         });
-                      }, 
+                      },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: esSeleccionado ? StyleColors.resaltado : StyleColors.fondo,
-                        foregroundColor: esSeleccionado ? Colors.white : Colors.black87,
+                        backgroundColor: esSeleccionado
+                            ? StyleColors.resaltado
+                            : StyleColors.fondo,
+                        foregroundColor: esSeleccionado
+                            ? Colors.white
+                            : Colors.black87,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20), 
+                          borderRadius: BorderRadius.circular(20),
                         ),
                       ),
                       child: Text(cat),
@@ -182,15 +199,12 @@ class _ProductosScreenState extends State<ProductosScreen> {
               child: FutureBuilder<List<Producto>>(
                 future: _productosFuture,
                 builder: (context, snapshot) {
-
-                  // Mientras se consultan los productos
+                  // Mientras se consultan los productos.
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
+                    return const Center(child: CircularProgressIndicator());
                   }
 
-                  // Si ocurrió un error
+                  // Si ocurrió un error.
                   if (snapshot.hasError) {
                     return Center(
                       child: Column(
@@ -203,7 +217,10 @@ class _ProductosScreenState extends State<ProductosScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            snapshot.error.toString().replaceFirst('Exception: ', ''),
+                            snapshot.error.toString().replaceFirst(
+                              'Exception: ',
+                              '',
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 10),
@@ -218,21 +235,24 @@ class _ProductosScreenState extends State<ProductosScreen> {
 
                   final productos = snapshot.data ?? [];
 
-                  // Expandimos cada producto por sus colores
+                  // Expandir cada producto por sus colores.
                   final productosExpandidos = productos.expand((producto) {
-                    return producto.colores.map((colorObj) => {
-                      'producto': producto,
-                      'colorObj': colorObj,
-                    });
+                    return producto.colores.map(
+                      (colorObj) => {
+                        'producto': producto,
+                        'colorObj': colorObj,
+                      },
+                    );
                   }).toList();
 
-                  // Aplicamos los filtros de búsqueda y categoría
+                  // Aplicar filtros de búsqueda y categoría.
                   final productosFiltrados = productosExpandidos.where((item) {
                     final producto = item['producto'] as Producto;
 
-                    final coincideNombre = (
-                      '${producto.marca} ${producto.modelo}'
-                    ).toLowerCase().contains(_busqueda.toLowerCase());
+                    final coincideNombre =
+                        ('${producto.marca} ${producto.modelo}')
+                            .toLowerCase()
+                            .contains(_busqueda.toLowerCase());
 
                     final coincideCategoria =
                         _categoriaSeleccionada == 'Todos' ||
@@ -241,7 +261,7 @@ class _ProductosScreenState extends State<ProductosScreen> {
                     return coincideNombre && coincideCategoria;
                   }).toList();
 
-                  // Si no existen resultados
+                  // Si no existen resultados.
                   if (productosFiltrados.isEmpty) {
                     return const Center(
                       child: Text('No se encontraron productos'),
@@ -254,6 +274,7 @@ class _ProductosScreenState extends State<ProductosScreen> {
                       final item = productosFiltrados[index];
 
                       final producto = item['producto'] as Producto;
+
                       final colorObj = item['colorObj'] as ColorProducto;
 
                       return ProductoCard(
