@@ -46,6 +46,12 @@ class SeccionVariantesState extends State<SeccionVariantes> {
 
   final TextEditingController _existencias = TextEditingController();
 
+<<<<<<< HEAD
+=======
+  bool _guardandoColor = false;
+  bool _guardandoTalla = false;
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   List<ColorProducto> get presentaciones =>
       List.unmodifiable(_presentaciones);
 
@@ -65,6 +71,11 @@ class SeccionVariantesState extends State<SeccionVariantes> {
 
   // Mostrar mensajes al usuario.
   void _mostrarAviso(String mensaje, {bool error = false}) {
+<<<<<<< HEAD
+=======
+    if (!mounted) return;
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -93,6 +104,7 @@ class SeccionVariantesState extends State<SeccionVariantes> {
   Future<void> _mostrarOpcionesImagen() async {
     final origen = await showModalBottomSheet<ImageSource>(
       context: context,
+<<<<<<< HEAD
       builder: (context) {
         return SafeArea(
           child: Wrap(
@@ -112,12 +124,46 @@ class SeccionVariantesState extends State<SeccionVariantes> {
                 },
               ),
             ],
+=======
+      builder: (bottomSheetContext) {
+        return Material(
+          color: Colors.white,
+          child: SafeArea(
+            child: Wrap(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.camera_alt_outlined),
+                  title: const Text('Tomar una fotografía'),
+                  onTap: () {
+                    Navigator.pop(
+                      bottomSheetContext,
+                      ImageSource.camera,
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library_outlined),
+                  title: const Text('Elegir de la galería'),
+                  onTap: () {
+                    Navigator.pop(
+                      bottomSheetContext,
+                      ImageSource.gallery,
+                    );
+                  },
+                ),
+              ],
+            ),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
           ),
         );
       },
     );
 
+<<<<<<< HEAD
     if (origen == null) return;
+=======
+    if (origen == null || !mounted) return;
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
     try {
       final imagen = await _selectorImagen.pickImage(
@@ -125,7 +171,13 @@ class SeccionVariantesState extends State<SeccionVariantes> {
         imageQuality: 85,
       );
 
+<<<<<<< HEAD
       if (imagen != null && mounted) {
+=======
+      if (!mounted) return;
+
+      if (imagen != null) {
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
         setState(() {
           _imagenSeleccionada = imagen;
         });
@@ -140,13 +192,23 @@ class SeccionVariantesState extends State<SeccionVariantes> {
     }
   }
 
+<<<<<<< HEAD
   // Registrar un color nuevo utilizando un Color Picker.
   Future<void> _mostrarFormularioColor() async {
     final nombreController = TextEditingController();
+=======
+  
+  // Registrar un color nuevo utilizando un Color Picker.
+  Future<void> _mostrarFormularioColor() async {
+    if (_guardandoColor) return;
+
+    String nombreColor = '';
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
     Color colorSeleccionado = const Color(0xFF3478E5);
     String codigoHex = '#3478E5';
 
+<<<<<<< HEAD
     await showDialog(
       context: context,
       builder: (dialogContext) {
@@ -294,10 +356,206 @@ class SeccionVariantesState extends State<SeccionVariantes> {
     );
 
     nombreController.dispose();
+=======
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (context, actualizarDialogo) {
+              return AlertDialog(
+                title: const Text('Nuevo color'),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        textCapitalization: TextCapitalization.words,
+                        onChanged: (valor) {
+                          nombreColor = valor;
+                        },
+                        decoration: const InputDecoration(
+                          labelText: 'Nombre del color',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      const Text(
+                        'Selecciona un color',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      ColorPicker(
+                        pickerColor: colorSeleccionado,
+                        onColorChanged: (color) {
+                          actualizarDialogo(() {
+                            colorSeleccionado = color;
+
+                            final hexadecimal = color
+                                .toARGB32()
+                                .toRadixString(16)
+                                .substring(2)
+                                .toUpperCase();
+
+                            codigoHex = '#$hexadecimal';
+                          });
+                        },
+                        enableAlpha: false,
+                        showLabel: true,
+                        pickerAreaHeightPercent: 0.7,
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      Row(
+                        children: [
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: colorSeleccionado,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: _borde),
+                            ),
+                          ),
+
+                          const SizedBox(width: 10),
+
+                          Text(
+                            codigoHex,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: _guardandoColor
+                        ? null
+                        : () {
+                            Navigator.pop(dialogContext);
+                          },
+                    child: const Text('Cancelar'),
+                  ),
+
+                  ElevatedButton(
+                    onPressed: _guardandoColor
+                        ? null
+                        : () async {
+                            final nombre = nombreColor.trim();
+
+                            if (nombre.isEmpty) {
+                              _mostrarAviso(
+                                'Escribe el nombre del color.',
+                                error: true,
+                              );
+                              return;
+                            }
+
+                            final duplicado =
+                                _coloresDisponibles.any(
+                              (color) =>
+                                  color.nombre.toLowerCase() ==
+                                  nombre.toLowerCase(),
+                            );
+
+                            if (duplicado) {
+                              _mostrarAviso(
+                                'Ese color ya está registrado.',
+                                error: true,
+                              );
+                              return;
+                            }
+
+                            setState(() {
+                              _guardandoColor = true;
+                            });
+
+                            actualizarDialogo(() {});
+
+                            try {
+                              final nuevoColor =
+                                  await Api.registrarColor(
+                                nombre: nombre,
+                                codigoHex: codigoHex,
+                              );
+
+                              if (!mounted ||
+                                  !dialogContext.mounted) {
+                                return;
+                              }
+
+                              // Cerrar el diálogo.
+                              Navigator.pop(dialogContext);
+
+                              // Actualizar la pantalla principal.
+                              setState(() {
+                                _coloresDisponibles.add(nuevoColor);
+                                _colorSeleccionado = nuevoColor;
+                                _guardandoColor = false;
+                              });
+
+                              _mostrarAviso(
+                                'Color registrado correctamente.',
+                              );
+                            } catch (e) {
+                              if (!mounted) return;
+
+                              setState(() {
+                                _guardandoColor = false;
+                              });
+
+                              if (dialogContext.mounted) {
+                                actualizarDialogo(() {});
+                              }
+
+                              _mostrarAviso(
+                                e.toString(),
+                                error: true,
+                              );
+                            }
+                          },
+                    child: _guardandoColor
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Guardar'),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+    } finally {
+      if (mounted && _guardandoColor) {
+        setState(() {
+          _guardandoColor = false;
+        });
+      }
+    }
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   }
 
   // Registrar una talla nueva.
   Future<void> _mostrarFormularioTalla() async {
+<<<<<<< HEAD
     final tallaController = TextEditingController();
 
     await showDialog(
@@ -382,6 +640,144 @@ class SeccionVariantesState extends State<SeccionVariantes> {
     tallaController.dispose();
   }
 
+=======
+    if (_guardandoTalla) return;
+
+    String nombreTalla = '';
+
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return StatefulBuilder(
+            builder: (context, actualizarDialogo) {
+              return AlertDialog(
+                title: const Text('Nueva talla'),
+                content: TextField(
+                  keyboardType: TextInputType.number,
+                  onChanged: (valor) {
+                    nombreTalla = valor;
+                  },
+                  decoration: const InputDecoration(
+                    labelText: 'Talla',
+                    hintText: 'Ej. 26',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: _guardandoTalla
+                        ? null
+                        : () {
+                            Navigator.pop(dialogContext);
+                          },
+                    child: const Text('Cancelar'),
+                  ),
+
+                  ElevatedButton(
+                    onPressed: _guardandoTalla
+                        ? null
+                        : () async {
+                            final nombre = nombreTalla.trim();
+
+                            if (nombre.isEmpty) {
+                              _mostrarAviso(
+                                'Escribe una talla.',
+                                error: true,
+                              );
+                              return;
+                            }
+
+                            final duplicado =
+                                _tallasDisponibles.any(
+                              (talla) =>
+                                  talla.talla.toLowerCase() ==
+                                  nombre.toLowerCase(),
+                            );
+
+                            if (duplicado) {
+                              _mostrarAviso(
+                                'Esa talla ya está registrada.',
+                                error: true,
+                              );
+                              return;
+                            }
+
+                            setState(() {
+                              _guardandoTalla = true;
+                            });
+
+                            actualizarDialogo(() {});
+
+                            try {
+                              final nuevaTalla =
+                                  await Api.registrarTalla(
+                                talla: nombre,
+                              );
+
+                              if (!mounted ||
+                                  !dialogContext.mounted) {
+                                return;
+                              }
+
+                              // Cerrar el diálogo.
+                              Navigator.pop(dialogContext);
+
+                              // Actualizar la pantalla principal.
+                              setState(() {
+                                _tallasDisponibles.add(nuevaTalla);
+                                _tallaSeleccionada = nuevaTalla;
+                                _guardandoTalla = false;
+                              });
+
+                              _mostrarAviso(
+                                'Talla registrada correctamente.',
+                              );
+                            } catch (e) {
+                              if (!mounted) return;
+
+                              setState(() {
+                                _guardandoTalla = false;
+                              });
+
+                              if (dialogContext.mounted) {
+                                actualizarDialogo(() {});
+                              }
+
+                              _mostrarAviso(
+                                e.toString(),
+                                error: true,
+                              );
+                            }
+                          },
+                    child: _guardandoTalla
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Guardar'),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+    } finally {
+      if (mounted && _guardandoTalla) {
+        setState(() {
+          _guardandoTalla = false;
+        });
+      }
+    }
+  }
+
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   // Agregar una variante temporal.
   void _agregarVariante() {
     final stock = int.tryParse(_existencias.text.trim());
@@ -586,10 +982,14 @@ class SeccionVariantesState extends State<SeccionVariantes> {
 
         const SizedBox(height: 20),
 
+<<<<<<< HEAD
         // ------------------------------------------
         // SELECCIÓN DE COLOR
         // ------------------------------------------
 
+=======
+        // SELECCIÓN DE COLOR.
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -674,10 +1074,14 @@ class SeccionVariantesState extends State<SeccionVariantes> {
 
         const SizedBox(height: 20),
 
+<<<<<<< HEAD
         // ------------------------------------------
         // SELECCIÓN DE TALLA
         // ------------------------------------------
 
+=======
+        // SELECCIÓN DE TALLA.
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -772,10 +1176,14 @@ class SeccionVariantesState extends State<SeccionVariantes> {
           ),
         ),
 
+<<<<<<< HEAD
         // ------------------------------------------
         // TALLAS AGREGADAS
         // ------------------------------------------
 
+=======
+        // TALLAS AGREGADAS.
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
         if (_variantesActuales.isNotEmpty) ...[
           const SizedBox(height: 12),
 
@@ -792,6 +1200,7 @@ class SeccionVariantesState extends State<SeccionVariantes> {
             return Card(
               elevation: 0,
               color: _gris,
+<<<<<<< HEAD
               child: ListTile(
                 title: Text('Talla ${variante.talla}'),
                 subtitle: Text(
@@ -803,6 +1212,22 @@ class SeccionVariantesState extends State<SeccionVariantes> {
                   icon: const Icon(
                     Icons.delete_outline,
                     color: Colors.red,
+=======
+              child: Material(
+                color: Colors.transparent,
+                child: ListTile(
+                  title: Text('Talla ${variante.talla}'),
+                  subtitle: Text(
+                    'Existencias: ${variante.stock}',
+                  ),
+                  trailing: IconButton(
+                    onPressed: () =>
+                        _eliminarVariante(entrada.key),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.red,
+                    ),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                   ),
                 ),
               ),
@@ -827,10 +1252,14 @@ class SeccionVariantesState extends State<SeccionVariantes> {
           ),
         ),
 
+<<<<<<< HEAD
         // ------------------------------------------
         // PRESENTACIONES AGREGADAS
         // ------------------------------------------
 
+=======
+        // PRESENTACIONES AGREGADAS.
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
         if (_presentaciones.isNotEmpty) ...[
           const SizedBox(height: 24),
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/core/style_colors.dart';
+<<<<<<< HEAD
 import 'package:zapcontrol/models/venta.dart';
 import 'package:zapcontrol/data/carrito_data.dart';
 import 'package:zapcontrol/screens/detalle_producto_screen.dart';
@@ -10,12 +11,27 @@ class CarritoCard extends StatefulWidget {
   final VoidCallback? onCantidadCambiada;
 
   const CarritoCard({super.key, required this.venta, this.onCantidadCambiada});
+=======
+import 'package:zapcontrol/data/carrito_data.dart';
+import 'package:zapcontrol/models/venta.dart';
+import 'package:zapcontrol/screens/detalle_producto_screen.dart';
+
+class CarritoCard extends StatefulWidget{
+
+  final Venta venta;
+
+  const CarritoCard({
+    super.key, 
+    required this.venta,
+  });
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
   @override
   State<CarritoCard> createState() => _CarritoCardState();
 }
 
 class _CarritoCardState extends State<CarritoCard> {
+<<<<<<< HEAD
   late int cantidad;
 
   int get stockDisponible {
@@ -75,23 +91,42 @@ class _CarritoCardState extends State<CarritoCard> {
         duration: Duration(seconds: 2),
       ),
     );
+=======
+
+  int cantidad = 0;
+
+  @override
+  void initState() {
+    cantidad = widget.venta.cantidad;
+    super.initState();
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   }
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     final producto = widget.venta.producto;
     final colorProducto = widget.venta.color;
     final subtotal = producto.precio * cantidad;
 
     return InkWell(
       borderRadius: BorderRadius.circular(16),
+=======
+    
+    return InkWell(
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => DetalleProductoScreen(
+<<<<<<< HEAD
               producto: producto,
               productoColor: colorProducto,
+=======
+              producto: widget.venta.producto,
+              productoColor: widget.venta.color,
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             ),
           ),
         );
@@ -106,6 +141,10 @@ class _CarritoCardState extends State<CarritoCard> {
         ),
         child: Row(
           children: [
+<<<<<<< HEAD
+=======
+            // Imagen o contenedor del producto
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             Container(
               width: 70,
               height: 70,
@@ -113,6 +152,7 @@ class _CarritoCardState extends State<CarritoCard> {
                 color: StyleColors.fondo,
                 borderRadius: BorderRadius.circular(12),
               ),
+<<<<<<< HEAD
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
@@ -132,10 +172,19 @@ class _CarritoCardState extends State<CarritoCard> {
 
             const SizedBox(width: 12),
 
+=======
+              child: Image.asset("assets/images/${widget.venta.color.imagen}"),
+              
+            ),
+            const SizedBox(width: 12),
+            
+            // Información del producto
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+<<<<<<< HEAD
                   Text(
                     '${producto.marca} ${colorProducto.color.nombre}',
                     style: const TextStyle(
@@ -240,10 +289,77 @@ class _CarritoCardState extends State<CarritoCard> {
                       color: Colors.green,
                       fontSize: 13,
                     ),
+=======
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "${widget.venta.producto.marca} ${widget.venta.color}",
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.venta.producto.modelo, 
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "\$ ${widget.venta.producto.precio}",
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      const Text('Cantidad:',style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      ElevatedButton(
+                        onPressed: cantidad > 1  ? () {
+                          setState(() {
+                            cantidad--;
+                            widget.venta.cantidad = cantidad;
+                          });
+                        } : null,
+                        style: ElevatedButton.styleFrom(
+                          shape: const CircleBorder(),      
+                          padding: const EdgeInsets.all(12), 
+                          backgroundColor: Colors.blue,     
+                          foregroundColor: Colors.white,    
+                          elevation: 2,                     
+                        ),
+                        child: const Icon(Icons.remove, size: 20),
+                      ),
+
+                      Text("$cantidad", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, fontStyle: FontStyle.italic)),
+
+                      ElevatedButton(
+                        onPressed: cantidad < widget.venta.cantidad ? () {
+                          setState(() {
+                            cantidad++;
+                            widget.venta.cantidad = cantidad;
+                          });
+                        } : null,
+                        style: ElevatedButton.styleFrom(
+                          shape: const CircleBorder(),      
+                          padding: const EdgeInsets.all(12), 
+                          backgroundColor: Colors.blue,     
+                          foregroundColor: Colors.white,    
+                          elevation: 2,                     
+                        ),
+                        child: const Icon(Icons.add, size: 20),
+                      )
+                    ],
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                   ),
                 ],
               ),
             ),
+<<<<<<< HEAD
 
             const SizedBox(width: 4),
 
@@ -257,9 +373,15 @@ class _CarritoCardState extends State<CarritoCard> {
                 size: 26,
               ),
             ),
+=======
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
           ],
         ),
       ),
     );
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5

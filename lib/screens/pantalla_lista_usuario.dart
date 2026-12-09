@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:zapcontrol/data/usuarios.dart';
 import 'package:zapcontrol/models/usuarios.dart';
 import 'package:zapcontrol/screens/pantalla_nuevo_usuario.dart';
 import 'package:zapcontrol/widgets/tarjeta_lista_usuario.dart';
 
 
+=======
+import 'package:zapcontrol/models/usuarios.dart';
+import 'package:zapcontrol/screens/pantalla_nuevo_usuario.dart';
+import 'package:zapcontrol/services/servicio_auth.dart';
+import 'package:zapcontrol/widgets/tarjeta_lista_usuario.dart';
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 class PantallaListaUsuario extends StatefulWidget {
   const PantallaListaUsuario({super.key});
 
@@ -15,16 +23,33 @@ class PantallaListaUsuario extends StatefulWidget {
 class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
   int _filtroSeleccionado = 0;
 
+<<<<<<< HEAD
   final Map<String, bool> _estadoUsuario = {};
   final TextEditingController _searchController = TextEditingController();
   String _textoBusqueda = '';
 
   late List<Usuarios> _listaUsuarios;
+=======
+  final TextEditingController _searchController = TextEditingController();
+  final ServicioAuth _servicio = ServicioAuth();
+
+  String _textoBusqueda = '';
+
+  List<Usuarios> _listaUsuarios = [];
+  bool _cargando = true;
+  String? _error;
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
   @override
   void initState() {
     super.initState();
+<<<<<<< HEAD
     _listaUsuarios = List.from(usuariosData);
+=======
+
+    _cargarUsuarios();
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     _searchController.addListener(() {
       setState(() {
         _textoBusqueda = _searchController.text.toLowerCase();
@@ -32,6 +57,79 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
     });
   }
 
+<<<<<<< HEAD
+=======
+  Future<void> _cargarUsuarios() async {
+    setState(() {
+      _cargando = true;
+      _error = null;
+    });
+
+    try {
+      final usuarios = await _servicio.obtenerUsuarios();
+
+      if (!mounted) return;
+
+      setState(() {
+        _listaUsuarios = usuarios;
+        _cargando = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = e.toString();
+        _cargando = false;
+      });
+    }
+  }
+
+  Future<void> _cambiarEstado(Usuarios usuario, bool valor) async {
+    if (usuario.idUsuario == null) return;
+
+    try {
+      final actualizado = await _servicio.actualizarEstado(
+        usuario.idUsuario!,
+        valor,
+      );
+
+      if (!mounted) return;
+
+      if (actualizado) {
+        setState(() {
+          final indice = _listaUsuarios.indexWhere(
+            (u) => u.idUsuario == usuario.idUsuario,
+          );
+
+          if (indice != -1) {
+            final anterior = _listaUsuarios[indice];
+
+            _listaUsuarios[indice] = Usuarios(
+              idUsuario: anterior.idUsuario,
+              noUsuario: anterior.noUsuario,
+              usuario: anterior.usuario,
+              correo: anterior.correo,
+              nombre: anterior.nombre,
+              rol: anterior.rol,
+              activo: valor,
+              ventasRegistradas: anterior.ventasRegistradas,
+            );
+          }
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo actualizar el estado')),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Error al actualizar: $e')));
+    }
+  }
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   @override
   void dispose() {
     _searchController.dispose();
@@ -40,6 +138,7 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     List<Usuarios> usuariosFiltrados = _listaUsuarios.where((usuario) {
       bool coincideBusqueda =
           usuario.nombre.toLowerCase().contains(_textoBusqueda) ||
@@ -54,6 +153,22 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
       } else if (_filtroSeleccionado == 2) {
         coincideFiltro = !activo; 
       }
+=======
+    final usuariosFiltrados = _listaUsuarios.where((usuario) {
+      final coincideBusqueda =
+          usuario.nombre.toLowerCase().contains(_textoBusqueda) ||
+          usuario.usuario.toLowerCase().contains(_textoBusqueda) ||
+          usuario.correo.toLowerCase().contains(_textoBusqueda);
+
+      bool coincideFiltro = true;
+
+      if (_filtroSeleccionado == 1) {
+        coincideFiltro = usuario.activo;
+      } else if (_filtroSeleccionado == 2) {
+        coincideFiltro = !usuario.activo;
+      }
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
       return coincideBusqueda && coincideFiltro;
     }).toList();
 
@@ -67,6 +182,7 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
         backgroundColor: Colors.white,
         elevation: 0,
         actions: [
+<<<<<<< HEAD
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -81,13 +197,19 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
               ],
             ),
           ),
+=======
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
           IconButton(
             icon: const Icon(Icons.add, color: Colors.black),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => PantallaNuevoUsuario()),
+<<<<<<< HEAD
               );
+=======
+              ).then((_) => _cargarUsuarios());
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             },
           ),
         ],
@@ -118,8 +240,13 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
                 ),
               ),
             ),
+<<<<<<< HEAD
             const SizedBox(height: 16),
 
+=======
+
+            const SizedBox(height: 16),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
             Row(
               children: [
@@ -130,6 +257,10 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
                 _buildFiltroBoton('Inactivos', 2),
               ],
             ),
+<<<<<<< HEAD
+=======
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             const SizedBox(height: 16),
 
             Text(
@@ -140,6 +271,7 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
                 fontSize: 13,
               ),
             ),
+<<<<<<< HEAD
             const SizedBox(height: 12),
 
 
@@ -167,6 +299,55 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
                   );
                 },
               ),
+=======
+
+            const SizedBox(height: 12),
+
+            Expanded(
+              child: _cargando
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'No se pudieron cargar los usuarios',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 10),
+                          ElevatedButton(
+                            onPressed: _cargarUsuarios,
+                            child: const Text('Reintentar'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : usuariosFiltrados.isEmpty
+                  ? const Center(child: Text('No hay usuarios para mostrar'))
+                  : RefreshIndicator(
+                      onRefresh: _cargarUsuarios,
+                      child: ListView.builder(
+                        itemCount: usuariosFiltrados.length,
+                        itemBuilder: (context, index) {
+                          final usuario = usuariosFiltrados[index];
+
+                          return TarjetaListaUsuario(
+                            idUsuario: usuario.idUsuario,
+                            nombre: usuario.nombre,
+                            usuario: usuario.usuario,
+                            correo: usuario.correo,
+                            rol: usuario.rol,
+                            activo: usuario.activo,
+                            ventasRegistradas: usuario.ventasRegistradas ?? 0,
+                            onEstadoChanged: (valor) {
+                              _cambiarEstado(usuario, valor);
+                            },
+                          );
+                        },
+                      ),
+                    ),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             ),
           ],
         ),
@@ -176,6 +357,10 @@ class _PantallaListaUsuarioState extends State<PantallaListaUsuario> {
 
   Widget _buildFiltroBoton(String texto, int index) {
     final seleccionado = _filtroSeleccionado == index;
+<<<<<<< HEAD
+=======
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     return Expanded(
       child: GestureDetector(
         onTap: () {

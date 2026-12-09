@@ -1,9 +1,13 @@
+<<<<<<< HEAD
 import 'package:flutter/foundation.dart';
+=======
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 import 'package:zapcontrol/models/venta.dart';
 
 class CarritoData {
   static List<Venta> carrito = [];
 
+<<<<<<< HEAD
   static final ValueNotifier<int> cantidadProductos = ValueNotifier<int>(0);
 
   static bool agregar(Venta venta) {
@@ -63,3 +67,18 @@ class CarritoData {
     return sumaTotal;
   }
 }
+=======
+  static get total {
+    double sumaTotal = 0.0; 
+    for (Venta productoCarrito in carrito) {
+      sumaTotal += productoCarrito.producto.precio * productoCarrito.cantidad;
+    }
+    
+    return sumaTotal; 
+  }
+  
+}
+
+
+
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
