@@ -1,5 +1,259 @@
 # 👟 ZapControl
 
+**Sistema de gestión y administración para una zapatería**
+
+## 📌 Descripción del proyecto
+
+ZapControl es un sistema diseñado para facilitar la administración de una zapatería mediante una aplicación móvil conectada a una API desarrollada en Flask y una base de datos SQL Server.
+
+El sistema permite gestionar productos, categorías, inventario, ventas, apartados y usuarios, además de proporcionar notificaciones sobre los niveles de existencias.
+
+El objetivo principal es mejorar el control de las operaciones de la zapatería, facilitar el acceso a la información y optimizar la administración del negocio.
+
+## 🎯 Objetivo
+
+Desarrollar una solución tecnológica que permita administrar de manera organizada los productos, existencias y operaciones comerciales de una zapatería, centralizando la información y facilitando las actividades del personal.
+
+## ✨ Funcionalidades principales
+
+### 📦 Productos e inventario
+- Registro y consulta de productos.
+- Administración de categorías.
+- Gestión de colores y tallas.
+- Control de variantes de productos.
+- Consulta de existencias disponibles.
+- Registro de movimientos de inventario.
+- Generación y consulta de códigos de barras.
+
+### 🔔 Notificaciones
+- Notificaciones de inventario bajo.
+- Alertas cuando un producto se encuentra agotado.
+- Envío de notificaciones mediante Firebase Cloud Messaging.
+- Notificaciones dirigidas a los usuarios administradores y gerentes.
+
+### 🛒 Ventas
+- Consulta de productos disponibles.
+- Selección de productos y variantes.
+- Administración del carrito de compra.
+- Registro de ventas.
+- Generación de tickets.
+- Historial de ventas.
+- Escaneo de códigos de barras.
+
+### 📋 Apartados
+- Registro de apartados.
+- Selección de productos y variantes.
+- Registro de información del cliente.
+- Consulta de apartados.
+- Administración del proceso de apartado.
+
+### 👥 Usuarios y autenticación
+- Inicio de sesión.
+- Autenticación mediante la API.
+- Administración de usuarios.
+- Consulta y edición de información de usuarios.
+- Control de acceso según el rol del usuario.
+
+### 🎨 Interfaz
+- Pantallas de navegación para las diferentes funciones.
+- Diseño adaptado a dispositivos móviles.
+- Opción de modo oscuro.
+
+## 🛠️ Tecnologías utilizadas
+
+| Tecnología | Uso |
+|---|---|
+| Flutter | Desarrollo de la aplicación móvil |
+| Dart | Lenguaje de programación móvil |
+| Python | Desarrollo del backend |
+| Flask | Creación de la API REST |
+| SQL Server | Administración de la base de datos |
+| Firebase Cloud Messaging | Notificaciones push |
+| Cloudinary | Almacenamiento de imágenes |
+| Git | Control de versiones |
+| GitHub | Repositorio y colaboración |
+
+## 📋 Requisitos
+
+Para trabajar con el proyecto se requiere:
+
+- Flutter SDK.
+- Dart SDK.
+- Android Studio.
+- Android SDK.
+- Visual Studio Code (recomendado).
+- Git.
+- Python.
+- SQL Server.
+- Acceso al backend y a la API de ZapControl.
+
+**Versiones utilizadas durante el desarrollo:**
+
+- Flutter: 3.47.2
+- Dart: 3.13.2
+
+Las versiones pueden variar dependiendo del entorno de desarrollo.
+
+## 📥 Instalación del proyecto
+
+### 1. Clonar el repositorio
+
+Abrir una terminal y ejecutar:
+
+```bash
+git clone https://github.com/Perla1907/zapcontrol.git
+```
+
+### 2. Entrar a la carpeta del proyecto
+
+```bash
+cd zapcontrol
+```
+
+### 3. Instalar las dependencias
+
+```bash
+flutter pub get
+```
+
+### 4. Configurar la conexión con la API
+
+La aplicación móvil necesita comunicarse con el backend de ZapControl.
+
+Se debe configurar la dirección IP o URL del servidor en los archivos de servicios correspondientes del proyecto.
+
+**Importante:**
+- El dispositivo móvil y el servidor deben tener conectividad.
+- La dirección de la API debe corresponder al entorno donde se ejecuta el backend.
+- No se deben publicar direcciones privadas, contraseñas ni credenciales de servicios.
+
+### 5. Ejecutar la aplicación
+
+Conectar un dispositivo Android o iniciar un emulador y ejecutar:
+
+```bash
+flutter run
+```
+
+## 📱 Generar APK
+
+Para generar el archivo instalable de Android:
+
+```bash
+flutter build apk --release
+```
+
+El archivo generado se encuentra en:
+
+```text
+build/app/outputs/flutter-apk/app-release.apk
+```
+
+## 🏗️ Estructura del proyecto
+
+La aplicación está organizada por carpetas para facilitar el mantenimiento y la separación de responsabilidades.
+
+```text
+zapcontrol/
+│
+├── android/
+│   └── Configuración de la aplicación Android
+│
+├── assets/
+│   └── Recursos gráficos e imágenes
+│
+├── lib/
+│   │
+│   ├── data/
+│   │   └── Clases para la gestión de datos
+│   │
+│   ├── models/
+│   │   └── Modelos de las entidades del sistema
+│   │
+│   ├── screens/
+│   │   └── Pantallas de la aplicación
+│   │
+│   ├── services/
+│   │   └── Servicios de conexión y comunicación con la API
+│   │
+│   ├── utils/
+│   │   └── Funciones auxiliares
+│   │
+│   ├── widgets/
+│   │   └── Componentes reutilizables
+│   │
+│   └── main.dart
+│       └── Punto de entrada de la aplicación
+│
+├── pubspec.yaml
+│   └── Dependencias y configuración de Flutter
+│
+└── README.md
+    └── Documentación del proyecto
+```
+
+## 🗄️ Arquitectura del sistema
+
+ZapControl utiliza una arquitectura cliente-servidor.
+
+1. **Aplicación móvil:** desarrollada con Flutter. Permite al personal interactuar con las funcionalidades del sistema.
+2. **API REST:** desarrollada con Flask. Recibe las solicitudes de la aplicación, procesa la información y realiza operaciones.
+3. **Base de datos:** SQL Server. Almacena productos, categorías, usuarios, inventario, ventas y apartados.
+4. **Servicios externos:** Firebase Cloud Messaging para notificaciones y Cloudinary para imágenes.
+
+Flujo general:
+
+```text
+Aplicación móvil Flutter
+          |
+          v
+       API Flask
+          |
+          v
+      SQL Server
+          |
+          v
+     Información
+```
+
+## 👥 Integrantes y responsabilidades
+
+| Integrante | Responsabilidades |
+|---|---|
+| Perla | Productos, categorías, inventario y notificaciones |
+| Jimena | Usuarios y autenticación |
+| David | Ventas, carrito, tickets y apartados |
+
+## 🌿 Organización de ramas y colaboración
+
+Para organizar el desarrollo se utilizaron ramas individuales para cada integrante y una rama de integración.
+
+| Rama | Responsable |
+|---|---|
+| `feature/perla-productos-inventario` | Perla |
+| `feature/jimena-usuarios-autenticacion` | Jimena |
+| `feature/david-ventas-apartados` | David |
+| `integration/zapcontrol` | Integración del equipo |
+| `main` | Rama principal |
+
+Se utilizó Git para registrar los cambios mediante commits descriptivos y GitHub para almacenar el repositorio y visualizar el historial de colaboración.
+
+## 🔐 Seguridad
+
+- No publicar contraseñas ni credenciales.
+- No subir archivos `.env` con información privada.
+- Configurar correctamente las conexiones con los servicios externos.
+- Proteger las rutas y operaciones de acuerdo con los roles de usuario.
+
+## 📌 Estado del proyecto
+
+Proyecto académico desarrollado de manera colaborativa para la gestión de una zapatería.
+
+## 📄 Licencia
+
+Proyecto desarrollado con fines académicos.
+
+
 ## 1. Descripción breve
 ZapControl es una aplicación móvil diseñada específicamente para modernizar y optimizar 
 la gestión interna de las pequeñas y medianas zapaterías 
