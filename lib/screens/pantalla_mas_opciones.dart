@@ -1,17 +1,27 @@
+<<<<<<< HEAD
 
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/screens/pantalla_categoria.dart';
 import 'package:zapcontrol/screens/pantalla_lista_usuario.dart';
+import 'package:zapcontrol/screens/historial_ventas_screen.dart';
 import 'package:zapcontrol/screens/apartados_screen.dart';
+=======
+import 'package:flutter/material.dart';
+import 'package:zapcontrol/screens/pantalla_categoria.dart';
+import 'package:zapcontrol/screens/pantalla_lista_usuario.dart';
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 
 class PantallaMasOpciones extends StatefulWidget {
-  const PantallaMasOpciones({super.key});
+  const PantallaMasOpciones({Key? key}) : super(key: key);
 
   @override
   State<PantallaMasOpciones> createState() => _PantallaMasOpcionesState();
 }
 
 class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
+  bool _notificacionesEnabled = true;
+  bool _modoOscuroEnabled = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,15 +41,19 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
             const Text('Configuración'),
           ],
         ),
+<<<<<<< HEAD
         titleTextStyle: const TextStyle(
           fontWeight: FontWeight.bold,
           letterSpacing: 1,
           color: Colors.black,
           fontSize: 22,
         ),
+=======
+        titleTextStyle: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.black, fontSize: 22),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
             Container(
@@ -57,6 +71,16 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
               ),
               child: Column(
                 children: [
+<<<<<<< HEAD
+
+=======
+                  /*_buildConfigItem(
+                    icon: Icons.person_outlined,
+                    title: 'Perfil de usuario',
+                    onTap: () {},
+                  ),
+                  _buildDivider(),*/
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                   _buildConfigItem(
                     icon: Icons.inventory_2_outlined,
                     title: 'Usuarios',
@@ -69,10 +93,19 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                       );
                     },
                   ),
+<<<<<<< HEAD
+=======
+                  /*_buildDivider(),
+                  _buildConfigItem(
+                    icon: Icons.local_offer_outlined,
+                    title: 'Sucursales',
+                    onTap: () {},
+                  ),*/
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                   _buildDivider(),
                   _buildConfigItem(
                     icon: Icons.settings_outlined,
-                    title: 'Categorías',
+                    title: 'Categorias',
                     onTap: () {
                       Navigator.push(
                         context,
@@ -82,6 +115,23 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                       );
                     },
                   ),
+<<<<<<< HEAD
+
+                  _buildDivider(),
+                  _buildConfigItem(
+                    icon: Icons.history,
+                    title: 'Historial de ventas',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const HistorialVentasScreen(),
+                        ),
+                      );
+                    },
+                  ),
+
                   _buildDivider(),
                   _buildConfigItem(
                     icon: Icons.bookmark_outline,
@@ -94,6 +144,88 @@ class _PantallaMasOpcionesState extends State<PantallaMasOpciones> {
                         ),
                       );
                     },
+                  ),
+=======
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.05),
+                    blurRadius: 10,
+<<<<<<< HEAD
+                    offset: const Offset(0, 4),
+=======
+                    offset: Offset(0, 4),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 12.0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Notificaciones',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        Switch(
+                          value: _notificacionesEnabled,
+                          activeThumbColor: const Color(0xFF2196F3),
+                          onChanged: (value) {
+                            setState(() {
+                              _notificacionesEnabled = value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  _buildDivider(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 12.0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Modo Oscuro',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        Switch(
+                          value: _modoOscuroEnabled,
+                          activeThumbColor: Colors.blue,
+                          onChanged: (value) {
+                            setState(() {
+                              _modoOscuroEnabled = value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

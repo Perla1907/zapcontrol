@@ -12,6 +12,14 @@ class CustomNavigationBar extends StatefulWidget {
 }
 
 class _CustomNavigationBarState extends State<CustomNavigationBar> {
+<<<<<<< HEAD
+  int _indiceActual = 0;
+  final bool esAdministrador =
+      ServicioAuth.usuarioActual?.rol == "Administrador";
+
+  @override
+  Widget build(BuildContext context) {
+=======
 
   int _indiceActual = 0;
   final bool esAdministrador = ServicioAuth.usuarioActual?.rol == "Administrador";
@@ -19,13 +27,20 @@ class _CustomNavigationBarState extends State<CustomNavigationBar> {
   @override
   Widget build(BuildContext context) {
 
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     final List<Widget> _paguinas = [
       const PantallaInicio(),
       ProductosScreen(),
       const VentaScreen(),
+<<<<<<< HEAD
+      if (esAdministrador) const PantallaMasOpciones(),
+    ];
+
+=======
       if(esAdministrador) const PantallaMasOpciones(),
     ];
     
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     return NavigationBar(
       onDestinationSelected: (int index) {
         setState(() {
@@ -55,6 +70,18 @@ class _CustomNavigationBarState extends State<CustomNavigationBar> {
           label: 'Ventas',
         ),
 
+<<<<<<< HEAD
+        if (esAdministrador)
+          const NavigationDestination(
+            selectedIcon: Icon(Icons.more_horiz),
+            icon: Icon(Icons.more_horiz),
+            label: 'Más',
+          ),
+      ],
+    );
+  }
+}
+=======
         if(esAdministrador) 
           const NavigationDestination(
           selectedIcon: Icon(Icons.more_horiz),
@@ -65,3 +92,4 @@ class _CustomNavigationBarState extends State<CustomNavigationBar> {
     );
   }
 }
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5

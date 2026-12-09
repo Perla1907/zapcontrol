@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
+=======
 import 'package:zapcontrol/models/usuarios.dart';
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
 import 'package:zapcontrol/screens/pantalla_de_inicio.dart';
 import 'package:zapcontrol/screens/pantalla_mas_opciones.dart';
 import 'package:zapcontrol/screens/productos_screen.dart';

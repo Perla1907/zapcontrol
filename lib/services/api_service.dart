@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  static const String baseUrl = 'http://10.201.237.226:5000';
+  static const String baseUrl = 'http://127.0.0.1:5000';
 
   static Map<String, String> get _headers => {
     'Accept': 'application/json',

@@ -1,4 +1,3 @@
-
 import 'package:zapcontrol/models/detalle_apartado_nuevo.dart';
 
 class CarritoApartadoData {
@@ -24,7 +23,7 @@ class CarritoApartadoData {
   static void agregar(DetalleApartadoNuevo nuevo) {
     final idVarianteNuevo = nuevo.variante.idVariante;
 
-    if (idVarianteNuevo == null || idVarianteNuevo <= 0) {
+    if (idVarianteNuevo <= 0) {
       throw Exception(
         'No se puede agregar: el producto no tiene una variante válida.',
       );
@@ -47,7 +46,7 @@ class CarritoApartadoData {
     }
   }
 
-  // Eliminar producto del carrito.
+  // Eliminar producto.
   static void eliminar(int indice) {
     if (indice >= 0 && indice < carrito.length) {
       carrito.removeAt(indice);
@@ -59,7 +58,7 @@ class CarritoApartadoData {
     carrito.clear();
   }
 
-  // Obtener productos preparados para enviar a la API.
+  // Preparar productos para enviar a la API.
   static List<Map<String, dynamic>> obtenerProductosJson() {
     return carrito.map((producto) => producto.toJson()).toList();
   }

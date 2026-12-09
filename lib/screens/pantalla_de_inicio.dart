@@ -4,6 +4,12 @@ import 'package:zapcontrol/services/servicio_auth.dart';
 import 'package:zapcontrol/widgets/grafica_semanal.dart';
 import 'package:zapcontrol/widgets/tarjeta_estadistica.dart';
 
+<<<<<<< HEAD
+class PantallaInicio extends StatelessWidget {
+  const PantallaInicio({super.key});
+
+  @override
+=======
 class PantallaInicio extends StatefulWidget {
   const PantallaInicio({super.key});
 
@@ -109,6 +115,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
   }
 
   @override
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -126,18 +133,26 @@ class _PantallaInicioState extends State<PantallaInicio> {
             const Text('ZapControl'),
           ],
         ),
+<<<<<<< HEAD
+        titleTextStyle: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.black, fontSize: 22),
+=======
         titleTextStyle: const TextStyle(
           fontWeight: FontWeight.bold,
           letterSpacing: 1,
           color: Colors.black,
           fontSize: 22,
         ),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
         actions: [
           IconButton(
             icon: const Icon(
               Icons.account_circle_outlined,
               color: Colors.indigo,
+<<<<<<< HEAD
+              size: 32.0,
+=======
               size: 32,
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             ),
             onPressed: () {
               _mostrarModalPerfil(context);
@@ -146,6 +161,81 @@ class _PantallaInicioState extends State<PantallaInicio> {
         ],
       ),
 
+<<<<<<< HEAD
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16), 
+        child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start, 
+          children: [
+            Text(
+              'Hola, ${ServicioAuth.usuarioActual?.usuario}',
+              style: const TextStyle(fontSize: 13, color: Color(0xFF6B7A90)),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${ServicioAuth.usuarioActual?.rol}',
+              style: TextStyle(fontSize: 13, color: Color(0xFF6B7A90)),
+            ),
+            const SizedBox(height: 12),
+      
+            GridView.count(
+              crossAxisCount: 2, 
+              crossAxisSpacing: 10, 
+              mainAxisSpacing: 10, 
+              childAspectRatio:
+                  1.5, 
+              shrinkWrap: true, 
+              physics: const NeverScrollableScrollPhysics(), 
+              children: const [
+                TarjetaEstadistica(valor: '152', etiqueta: 'Productos'),
+                TarjetaEstadistica(valor: '0', etiqueta: 'Ventas de la sesión'),
+                TarjetaEstadistica(
+                  valor: '3',
+                  etiqueta: 'Alertas de stock',
+                  colorValor: Color(0xFFE3971C), 
+                ),
+                TarjetaEstadistica(
+                  valor: '\$0', 
+                  etiqueta: 'Total vendido',
+                  colorValor: Color(0xFF1E9E63), 
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+      
+            const GraficaSemanal(
+              titulo: 'Ventas de la semana (todo el equipo)',
+              valores: [0.35, 0.55, 0.40, 0.70, 0.50, 0.30, 0.20],
+            ),
+            const SizedBox(height: 16),
+      
+            const Text(
+              'Ventas por empleado',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF122036),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE1E7EF)),
+              ),
+              child: const Text(
+                'Aún no hay ventas registradas en esta sesión.',
+                style: TextStyle(fontSize: 13, color: Color(0xFF6B7A90)),
+              ),
+            ),
+          ],
+        ),
+      ),
+=======
       body: _cargando
           ? const Center(
               child: CircularProgressIndicator(color: Color(0xFF2D6FE0)),
@@ -271,6 +361,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
                 ),
               ),
             ),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
     );
   }
 }
@@ -288,8 +379,14 @@ void _mostrarModalPerfil(BuildContext context) {
       return Container(
         padding: const EdgeInsets.all(20),
         child: Column(
+<<<<<<< HEAD
+          mainAxisSize: MainAxisSize.min, 
+          children: [
+
+=======
           mainAxisSize: MainAxisSize.min,
           children: [
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             Container(
               width: 40,
               height: 4,
@@ -299,7 +396,11 @@ void _mostrarModalPerfil(BuildContext context) {
               ),
             ),
             const SizedBox(height: 20),
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             const CircleAvatar(
               radius: 40,
               backgroundColor: Color(0xFF2D6FE0),
@@ -308,8 +409,16 @@ void _mostrarModalPerfil(BuildContext context) {
             const SizedBox(height: 12),
 
             Text(
+<<<<<<< HEAD
+              usuario?.nombre ?? 'Usuario', 
+              style: const TextStyle(
+                fontSize: 18, 
+                fontWeight: FontWeight.bold,
+              ),
+=======
               usuario?.nombre ?? 'Usuario',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             ),
             const SizedBox(height: 6),
 
@@ -322,18 +431,39 @@ void _mostrarModalPerfil(BuildContext context) {
               child: Text(
                 usuario?.rol ?? 'Sin rol',
                 style: TextStyle(
+<<<<<<< HEAD
+                  color: Colors.blue.shade700, 
+=======
                   color: Colors.blue.shade700,
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
+<<<<<<< HEAD
+            
+=======
 
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
             const SizedBox(height: 20),
             const Divider(),
 
             ListTile(
               leading: const Icon(Icons.exit_to_app, color: Colors.red),
               title: const Text(
+<<<<<<< HEAD
+                'Cerrar sesión', 
+                style: TextStyle(color: Colors.red, fontWeight: FontWeight.w500),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PantallaLogin()),
+                    (route) => false
+=======
                 'Cerrar sesión',
                 style: TextStyle(
                   color: Colors.red,
@@ -357,6 +487,7 @@ void _mostrarModalPerfil(BuildContext context) {
                     builder: (context) => const PantallaLogin(),
                   ),
                   (route) => false,
+>>>>>>> b0e7553fc96fdda154b97221dd1c52420da5aea5
                 );
               },
             ),

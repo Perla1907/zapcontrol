@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:zapcontrol/core/style_colors.dart';
 import 'package:zapcontrol/models/producto.dart';
-import 'package:zapcontrol/models/color_producto.dart';
+import 'package:zapcontrol/models/producto_color.dart';
 import 'package:zapcontrol/screens/detalle_producto_apartado_screen.dart';
 import 'package:zapcontrol/services/catalogo_productos_service.dart';
 
@@ -78,40 +78,36 @@ class _SeleccionarProductosApartadoScreenState
     final productosExpandidos = _productos
         .where(
           (producto) => producto.colores.any(
-            (presentacion) => presentacion.variantes.any(
-              (variante) =>
-                  variante.idVariante != null &&
-                  variante.idVariante! > 0,
+            (color) => color.tallas.any(
+              (talla) =>
+                  talla.idVariante != null &&
+                  talla.idVariante! > 0,
             ),
           ),
         )
         .expand((producto) {
       return producto.colores
           .where(
-            (presentacion) => presentacion.variantes.any(
-              (variante) =>
-                  variante.idVariante != null &&
-                  variante.idVariante! > 0,
+            (color) => color.tallas.any(
+              (talla) =>
+                  talla.idVariante != null &&
+                  talla.idVariante! > 0,
             ),
           )
-          .map((presentacion) {
+          .map((color) {
         return {
           'producto': producto,
-          'presentacion': presentacion,
+          'color': color,
         };
       });
     });
 
     return productosExpandidos.where((item) {
       final producto = item['producto'] as Producto;
-      final presentacion =
-          item['presentacion'] as ColorProducto;
+      final color = item['color'] as ProductoColor;
 
       final textoBusqueda =
-          '${producto.marca} '
-          '${producto.modelo} '
-          '${producto.sku} '
-          '${presentacion.color.nombre}'
+          '${producto.marca} ${producto.modelo} ${producto.sku} ${color.color}'
               .toLowerCase();
 
       final coincideBusqueda =
@@ -182,7 +178,6 @@ class _SeleccionarProductosApartadoScreenState
                 ),
               ),
             ),
-
             const SizedBox(height: 16),
 
             if (!_cargando && _error == null)
@@ -269,8 +264,7 @@ class _SeleccionarProductosApartadoScreenState
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: () =>
-                    _cargarProductos(actualizar: true),
+                onPressed: () => _cargarProductos(actualizar: true),
                 icon: const Icon(Icons.refresh),
                 label: const Text('Reintentar'),
                 style: ElevatedButton.styleFrom(
@@ -306,8 +300,7 @@ class _SeleccionarProductosApartadoScreenState
               ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
-                onPressed: () =>
-                    _cargarProductos(actualizar: true),
+                onPressed: () => _cargarProductos(actualizar: true),
                 icon: const Icon(Icons.refresh),
                 label: const Text('Actualizar'),
               ),
@@ -335,8 +328,7 @@ class _SeleccionarProductosApartadoScreenState
           final item = productos[index];
 
           final producto = item['producto'] as Producto;
-          final presentacion =
-              item['presentacion'] as ColorProducto;
+          final color = item['color'] as ProductoColor;
 
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
@@ -356,8 +348,8 @@ class _SeleccionarProductosApartadoScreenState
                   width: 65,
                   height: 65,
                   color: StyleColors.fondo,
-                  child: Image.network(
-                    presentacion.imagen,
+                  child: Image.asset(
+                    'assets/images/${color.imagen}',
                     fit: BoxFit.contain,
                     errorBuilder: (_, _, _) => const Icon(
                       Icons.image_not_supported,
@@ -374,9 +366,7 @@ class _SeleccionarProductosApartadoScreenState
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Color: ${presentacion.color.nombre}',
-                  ),
+                  Text('Color: ${color.color}'),
                   Text('SKU: ${producto.sku}'),
                   Text(
                     '\$${producto.precio.toStringAsFixed(2)}',
@@ -397,7 +387,7 @@ class _SeleccionarProductosApartadoScreenState
                   MaterialPageRoute(
                     builder: (_) => DetalleProductoApartadoScreen(
                       producto: producto,
-                      productoColor: presentacion,
+                      productoColor: color,
                     ),
                   ),
                 );

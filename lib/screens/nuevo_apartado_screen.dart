@@ -89,7 +89,8 @@ class _NuevoApartadoScreenState extends State<NuevoApartadoScreen> {
     for (var i = 0; i < carrito.length; i++) {
       final item = carrito[i];
 
-      if (item.variante.idVariante <= 0) {
+      if (item.talla.idVariante == null ||
+          item.talla.idVariante! <= 0) {
         _mensaje(
           'El producto ${i + 1} no tiene un idVariante válido. '
           'Selecciona nuevamente su talla.',
@@ -104,7 +105,7 @@ class _NuevoApartadoScreenState extends State<NuevoApartadoScreen> {
         return;
       }
 
-      if (item.cantidad > item.variante.stock) {
+      if (item.cantidad > item.talla.stock) {
         _mensaje(
           'La cantidad del producto ${i + 1} supera '
           'las existencias disponibles.',
@@ -347,8 +348,8 @@ class _NuevoApartadoScreenState extends State<NuevoApartadoScreen> {
                                   width: 65,
                                   height: 65,
                                   color: StyleColors.fondo,
-                                  child: Image.network(
-                                    item.colorProducto.imagen,
+                                  child: Image.asset(
+                                    'assets/images/${item.color.imagen}',
                                     fit: BoxFit.contain,
                                     errorBuilder: (_, _, _) =>
                                         const Icon(
@@ -374,10 +375,10 @@ class _NuevoApartadoScreenState extends State<NuevoApartadoScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'Color: ${item.color.nombre}',
+                                      'Color: ${item.color.color}',
                                     ),
                                     Text(
-                                      'Talla: ${item.variante.talla}',
+                                      'Talla: ${item.talla.talla}',
                                     ),
                                     Text(
                                       'Cantidad: ${item.cantidad}',
