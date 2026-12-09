@@ -42,9 +42,6 @@ class _PantallaNuevoUsuarioState extends State<PantallaNuevoUsuario> {
 
   bool get _esEdicion => widget.idUsuario != null;
 
-
-
-
   @override
   void initState() {
     super.initState();
@@ -159,11 +156,11 @@ class _PantallaNuevoUsuarioState extends State<PantallaNuevoUsuario> {
           context,
           MaterialPageRoute(
             builder: (context) => PantallaNuevoUsuarioConfirmacion(
-            idUsuario: int.parse(resultado['idUsuario'].toString()),
-            nombre: resultado['nombreCompleto'] ?? _nombreCompleto.text,
-            usuario: resultado['usuario'] ?? _usuario.text,
-            rol: rol,
-            correo: resultado['correo'] ?? _correo.text,
+              idUsuario: int.parse(resultado['idUsuario'].toString()),
+              nombre: resultado['nombreCompleto'] ?? _nombreCompleto.text,
+              usuario: resultado['usuario'] ?? _usuario.text,
+              rol: rol,
+              correo: resultado['correo'] ?? _correo.text,
             ),
           ),
         );
@@ -177,19 +174,6 @@ class _PantallaNuevoUsuarioState extends State<PantallaNuevoUsuario> {
           setState(() {
             _usuarioActivo = true;
 
-            if (_roles.isNotEmpty) {
-              _idRolSeleccionado = int.parse(_roles.first['idRol'].toString());
-            }
-          });
-        }
-        if (volverARegistrar == true && mounted) {
-          _nombreCompleto.clear();
-          _usuario.clear();
-          _correo.clear();
-          _password.clear();
-
-          setState(() {
-            _usuarioActivo = true;
             if (_roles.isNotEmpty) {
               _idRolSeleccionado = int.parse(_roles.first['idRol'].toString());
             }
@@ -316,28 +300,34 @@ class _PantallaNuevoUsuarioState extends State<PantallaNuevoUsuario> {
 
           const SizedBox(height: 20),
 
+          // Usuario activo.
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0xFFDCE5F2)),
             ),
-            child: SwitchListTile(
-              title: const Text(
-                'Usuario activo',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF172B4D),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: SwitchListTile(
+                title: const Text(
+                  'Usuario activo',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF172B4D),
+                  ),
                 ),
+                value: _usuarioActivo,
+                activeColor: azul,
+                onChanged: (valor) {
+                  setState(() {
+                    _usuarioActivo = valor;
+                  });
+                },
               ),
-              value: _usuarioActivo,
-              activeColor: azul,
-              onChanged: (valor) {
-                setState(() {
-                  _usuarioActivo = valor;
-                });
-              },
             ),
           ),
 
